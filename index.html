@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f3ed">
+<title>드림낙서 2 | 우리의 꿈을 다시 쓰다</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf7f2;--ink:#29283a;--muted:#777487;--rose:#d97891;--rose2:#f4e1e6;--line:#e9dfd5;--white:#fffefa;--green:#628879;--shadow:0 16px 45px #3a2d2412}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans KR",sans-serif;line-height:1.65;overflow-x:hidden}button,input,textarea,select{font:inherit;max-width:100%}button{cursor:pointer}img{max-width:100%;display:block}a{color:inherit;text-decoration:none}
+
+.shell{width:min(1120px,calc(100% - clamp(24px,4vw,36px)));margin:auto}
+.topbar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #e9dfd580;flex-wrap:wrap}
+.brand{font-family:"Gowun Batang",serif;font-weight:bold;font-size:clamp(18px,2.2vw,21px);letter-spacing:-.04em;flex:none}
+.brand small{display:block;font:10px "Noto Sans KR";color:var(--muted);letter-spacing:.15em}
+.nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.nav button,.btn{border:0;border-radius:999px;padding:10px 16px;font-weight:700;font-size:clamp(12.5px,1.2vw,14px);transition:.18s}
+.nav button{background:transparent;color:#656276;white-space:nowrap}
+.nav button:hover{background:#fff;color:var(--ink)}
+.btn-primary{background:var(--rose);color:white;box-shadow:0 8px 20px #d9789130}
+.btn-dark{background:var(--ink);color:white}
+.btn-soft{background:var(--rose2);color:#a34e68}
+.btn-line{border:1px solid var(--line);background:white;color:var(--ink)}
+button:disabled{opacity:.55;cursor:not-allowed}
+
+.view{display:none;padding:clamp(22px,3.5vw,34px) 0 80px}
+.view.active{display:block}
+
+.hero{display:grid;grid-template-columns:minmax(240px,.85fr) minmax(0,1.15fr);gap:clamp(26px,5vw,80px);align-items:center;min-height:min(610px,72vh);padding:clamp(20px,4vw,42px) clamp(8px,3vw,32px)}
+.cover-wrap{display:flex;justify-content:center;perspective:1000px}
+.book{width:min(340px,74vw);aspect-ratio:853/1280;position:relative;overflow:hidden;border-radius:4px 12px 12px 4px;box-shadow:18px 20px 34px #32243b35;background:linear-gradient(155deg,#7896cf,#b5a6d1 43%,#e8a5ad 72%,#f2c18d);transform:rotate(-2deg)}
+.book:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 16%,#fff9,transparent 34%),linear-gradient(90deg,#25345130,transparent 8%,transparent 95%,#fff3)}
+.book img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.book.has-cover img{display:block}
+.book-copy{position:absolute;inset:0;padding:12% 10%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;text-shadow:0 2px 10px #37304b66}
+.book-kicker{font-size:11px;letter-spacing:.24em;margin-top:8%}
+.book-title{font-family:"Gowun Batang",serif;font-size:clamp(42px,6.5vw,70px);line-height:1.1;font-weight:bold;margin:14% 0 8%;letter-spacing:-.07em}
+.book-sub{font-family:"Gowun Batang",serif;font-size:clamp(13px,1.8vw,17px);line-height:1.9}
+.book-publisher{margin-top:auto;font-size:12px;letter-spacing:.2em}
+.hero-copy{min-width:0}
+.hero-copy .eyebrow{color:var(--rose);font-size:12px;letter-spacing:.2em;font-weight:700}
+.hero-copy h1{font-family:"Gowun Batang",serif;font-size:clamp(30px,4.8vw,54px);line-height:1.35;letter-spacing:-.05em;margin:16px 0}
+.hero-copy h1 em{font-style:normal;color:#c66f88}
+.hero-copy p{color:#686779;max-width:520px;line-height:2;font-size:clamp(14px,1.4vw,15px)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.hero-note{margin-top:22px;color:#9893a1;font-size:12px}
+
+.section-head{margin:10px 0 22px}
+.section-head .eyebrow{color:var(--rose);font-size:12px;letter-spacing:.18em;font-weight:700}
+.section-head h1{font:700 clamp(26px,3.8vw,40px) "Gowun Batang",serif;margin:6px 0}
+.section-head p{color:var(--muted);margin:0;font-size:clamp(13px,1.3vw,14px)}
+
+.panel{background:var(--white);border:1px solid var(--line);border-radius:clamp(18px,2.5vw,24px);padding:clamp(16px,3vw,30px);box-shadow:var(--shadow);min-width:0}
+.author-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.author-card{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-radius:17px;background:#fff;min-width:0;text-align:left;transition:.2s}
+.author-card:hover{border-color:#d78aa0;transform:translateY(-2px);box-shadow:0 8px 22px #d9789115}
+.number{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f8edf0;color:#b65d78;font-size:12px;font-weight:700;flex:none}
+.author-name{font-weight:700}
+.author-hint{display:block;color:#9993a1;font-size:11px}
+
+.worktop{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.worktop h2{font:700 clamp(20px,2.5vw,25px) "Gowun Batang",serif;margin:0}
+.field{display:grid;gap:7px;margin:16px 0;min-width:0}
+.field label{font-size:13px;font-weight:700;color:#59566a}
+.field input,.field textarea,.field select{width:100%;border:1px solid #e4d9cf;background:#fff;border-radius:13px;padding:12px 14px;color:var(--ink);outline:none;font-size:14px}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--rose);box-shadow:0 0 0 3px #d9789118}
+.field textarea{min-height:100px;resize:vertical;line-height:1.8}
+
+.editor{min-height:clamp(260px,42vh,380px);border:1px solid #e4d9cf;background:#fff;border-radius:16px;padding:clamp(14px,2.2vw,18px);outline:none;line-height:2;font-family:"Gowun Batang",serif;font-size:clamp(15px,1.5vw,16px);overflow-wrap:anywhere}
+.editor:empty:before{content:attr(data-placeholder);color:#aaa5b0}
+.editor:focus{border-color:var(--rose);box-shadow:0 0 0 3px #d9789118}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.toolbar button{border:1px solid var(--line);background:white;border-radius:9px;padding:7px 11px;font-size:12px}
+
+.attach-list{display:grid;gap:8px;margin-top:12px}
+.attach{display:flex;align-items:center;gap:12px;background:#f8f4ef;padding:10px;border-radius:12px;font-size:13px;flex-wrap:wrap}
+.attach img{width:54px;height:54px;object-fit:cover;border-radius:8px;flex:none}
+.attach a{color:#a34e68;text-decoration:underline;margin-left:auto}
+
+.muted{color:var(--muted);font-size:13px}
+.status{font-size:12px;color:var(--green);font-weight:700}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px;align-items:center}
+.notice{background:#fbf0f2;border:1px solid #f0d9df;color:#805263;border-radius:14px;padding:13px 15px;font-size:12px;line-height:1.7}
+
+.admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.kpi{padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff;min-width:0}
+.kpi strong{display:block;font-size:clamp(20px,2.4vw,25px)}
+.table-wrap{overflow:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:middle}
+th{color:var(--muted);font-size:12px;white-space:nowrap}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+.modal{position:fixed;inset:0;background:#24223699;display:none;align-items:center;justify-content:center;padding:16px;z-index:30;overflow-y:auto}
+.modal.open{display:flex}
+.modal-box{width:min(440px,100%);background:var(--white);border-radius:22px;padding:clamp(20px,3vw,26px);box-shadow:0 25px 80px #0003;max-height:92vh;overflow-y:auto}
+.modal-box.modal-wide{width:min(860px,100%)}
+.modal-box h3{font:700 clamp(20px,2.4vw,24px) "Gowun Batang",serif;margin:0 0 8px}
+.modal-box input,.modal-box textarea,.modal-box select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);outline:none}
+.modal-box input:focus,.modal-box textarea:focus,.modal-box select:focus{border-color:var(--rose);box-shadow:0 0 0 3px #d9789118}
+.modal-box textarea{min-height:88px;resize:vertical;line-height:1.75}
+
+.footer{border-top:1px solid var(--line);padding:25px 0 42px;color:#9893a1;font-size:11px;text-align:center}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#29283a;color:white;border-radius:30px;padding:11px 18px;font-size:13px;display:none;z-index:50;max-width:92vw;text-align:center}
+
+.preview-layout{display:grid;grid-template-columns:minmax(220px,286px) minmax(0,1fr);gap:22px;align-items:start}
+.preview-toc{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:20px}
+.preview-toc h3{font-size:14px;margin:0 0 14px}
+.toc-list{display:grid;gap:5px}
+.toc-link{border:0;background:transparent;text-align:left;padding:9px 8px;border-radius:9px;font-size:13px;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+.toc-link:hover{background:#f8edf0}
+.toc-status{font-size:10px;color:#999;white-space:nowrap}
+.preview-book{padding:clamp(18px,4vw,42px);min-height:420px}
+.preview-book-head{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:14px;font-size:12px;color:#a34e68;font-weight:700;flex-wrap:wrap}
+.preview-chapter{padding:24px 0 32px;border-bottom:1px solid var(--line);scroll-margin-top:18px}
+.preview-chapter:last-child{border-bottom:0}
+.chapter-kicker{color:#b65d78;font-size:12px;font-weight:700}
+.preview-chapter h2{font:700 clamp(20px,2.8vw,30px) 'Gowun Batang',serif;margin:12px 0}
+.chapter-quote,.chapter-memory{white-space:pre-wrap;color:#686779;line-height:1.9;overflow-wrap:anywhere}
+.chapter-body{font:16px/2 'Gowun Batang',serif;overflow-wrap:anywhere}
+.chapter-body img{max-width:100%;height:auto}
+.chapter-empty{color:#aaa5b0;font-style:italic}
+
+.board-layout{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.6fr);gap:24px;align-items:start}
+.board-compose{position:sticky;top:18px}
+.board-compose .field{margin:12px 0}
+.board-compose h2{font:700 19px 'Gowun Batang',serif;margin:0 0 4px}
+.board-compose textarea{min-height:106px}
+.board-feed{min-width:0}
+.board-filterbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 20px;margin-bottom:16px}
+.board-filterbar strong{font-size:14px;white-space:nowrap}
+.board-filters{display:flex;gap:6px;flex-wrap:wrap}
+.board-filters button{border:0;border-radius:999px;background:#f3ece4;color:#575468;padding:7px 12px;font-size:11px;font-weight:700}
+.board-filters button.active{background:#29283a;color:#fff}
+.board-posts{display:grid;gap:14px}
+.board-post{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.5vw,22px);box-shadow:var(--shadow);min-width:0}
+.board-meta{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-size:11px;color:#9993a1}
+.board-avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#f9e8ed;color:#bd607b;font-weight:700;flex:none}
+.board-category{border-radius:999px;background:#f3ece4;color:#74634f;padding:4px 10px;font-size:10px;font-weight:700}
+.board-time{margin-left:auto;color:#9691a1;font-size:10px}
+.board-post h3{font:700 clamp(16px,2vw,18px) 'Gowun Batang',serif;margin:14px 0 7px;overflow-wrap:anywhere}
+.board-post-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;margin:8px 0 16px;font-size:13.5px}
+.board-post-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.board-like{border:0;border-radius:999px;background:#f7f2eb;color:#6c6575;padding:7px 12px;font-size:11px;font-weight:700}
+.board-admin-delete{border:0;background:transparent;color:#a6a0ad;font-size:11px}
+.board-comments{background:#faf7f2;border-radius:12px;padding:12px;margin-top:14px}
+.board-comment{font-size:12.5px;padding:8px 0;border-bottom:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.board-comment:last-child{border-bottom:0}
+.comment-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.comment-form input,.comment-form select{min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px;background:#fff}
+.comment-form textarea{grid-column:1/-1;min-height:65px;border:1px solid var(--line);border-radius:9px;padding:9px}
+.comment-form button{justify-self:start}
+
+/* 작가 약력 좌우 분할 레이아웃 */
+.bio-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.bio-col{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,22px);min-width:0}
+.bio-col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bio-col-head h2{font:700 clamp(18px,2.2vw,21px) 'Gowun Batang',serif;margin:0}
+.bio-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#f8edf0;color:#b65d78}
+.bio-badge.thirty{background:#eef3f0;color:#486b5c}
+.bio-readonly-block{margin-bottom:16px}
+.bio-readonly-label{font-size:12px;font-weight:700;color:#777487;margin-bottom:5px}
+.bio-readonly-val{background:#faf7f2;border:1px solid #efe7de;border-radius:13px;padding:12px 14px;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;min-height:46px}
+.bio-photo-box{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}
+.bio-photo-preview{width:92px;height:114px;border-radius:14px;border:1px dashed #d8cabd;background:#faf7f2;display:grid;place-items:center;overflow:hidden;flex:none;color:#9993a1;font-size:11px;text-align:center}
+.bio-photo-preview img{width:100%;height:100%;object-fit:cover}
+
+/* 우측 하단 관리자 진입 버튼 */
+.stealth-admin{position:fixed;right:12px;bottom:10px;z-index:15;border:1px solid transparent;background:transparent;color:#8e889988;font-size:12px;font-weight:600;padding:5px 9px;border-radius:8px;transition:.2s}
+.stealth-admin:hover,.stealth-admin:focus-visible{color:#59566a;background:#ffffffe6;border-color:var(--line);box-shadow:0 4px 12px #00000014}
+
+/* 태블릿 반응형 */
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;gap:32px;padding:24px 0 42px;min-height:0}
+  .book{width:min(280px,64vw)}
+  .hero-copy{text-align:center}
+  .hero-copy p{margin:auto}
+  .hero-actions{justify-content:center}
+  .hero-note{text-align:center}
+  .author-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .preview-layout{grid-template-columns:1fr}
+  .preview-toc{position:static;max-height:240px}
+  .board-layout{grid-template-columns:1fr}
+  .board-compose{position:static}
+  .bio-split{grid-template-columns:1fr}
+  .admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* 스마트폰 반응형 */
+@media(max-width:560px){
+  .topbar{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 0}
+  .nav{width:100%;justify-content:flex-start;gap:4px}
+  .nav button{padding:7px 9px;font-size:11.5px}
+  .hero-copy h1{font-size:30px}
+  .author-grid{grid-template-columns:1fr}
+  .author-card{padding:13px}
+  .admin-grid{grid-template-columns:1fr}
+  .comment-form{grid-template-columns:1fr}
+  .comment-form textarea{grid-column:auto}
+  .actions .btn{flex:1 1 auto;text-align:center}
+  .board-filterbar{align-items:flex-start}
+  .board-filters{width:100%}
+  .board-time{margin-left:0}
+}
+
+@media print{
+  .topbar,.footer,.actions,.toolbar,.notice,.nav,.board-compose,.board-list-head,.stealth-admin{display:none!important}
+  .view{display:none!important}
+  #view-preview.active,#view-studio.active{display:block!important}
+  .shell{width:100%;margin:0}
+  .panel{box-shadow:none;border:0}
+  .preview-layout{display:block}
+  .preview-toc{display:none}
+  .preview-book{padding:0}
+  .preview-chapter{break-inside:avoid}
+  .editor{border:0;padding:0}
+}
+</style>
+</head>
+<body>
+<header class="topbar shell">
+  <a class="brand" href="#" onclick="showView('home');return false">드림낙서 2<small>OUR DREAMS, REWRITTEN</small></a>
+  <nav class="nav" aria-label="주요 메뉴">
+    <button onclick="openAuthorsFor('studio')">공동저자 명단</button>
+    <button onclick="openAuthorsFor('studio')">원고 집필실</button>
+    <button onclick="openAuthorsFor('bio')">작가 약력</button>
+    <button onclick="showView('preview')">드림낙서2 미리보기</button>
+    <button onclick="showView('board')">소통 게시판</button>
+  </nav>
+</header>
+
+<main class="shell">
+<section id="view-home" class="view active">
+ <div class="hero">
+  <div class="cover-wrap"><div class="book" id="bookCover">
+   <img id="coverImage" src="dream-doodle-2.png" alt="드림낙서 2 책 표지">
+   <div class="book-copy" id="coverFallback"><div class="book-kicker">OUR DREAMS, REWRITTEN</div><div class="book-title">드림<br>낙서 2</div><div class="book-sub">서른여섯 살에 만난<br>열여섯 살의 낙서<br><br>그때 우리는 무엇을 꿈꿨을까</div><div class="book-publisher">드림출판사</div></div>
+  </div></div>
+  <div class="hero-copy">
+   <div class="eyebrow">17인의 기억과 꿈을 잇는 공동 집필 프로젝트</div>
+   <h1>그때의 나에게,<br><em>오늘의 내가</em> 쓰는 이야기</h1>
+   <p>열여섯 살의 낙서 속에 남아 있던 꿈을 꺼내어, 서른 살의 시선으로 다시 기록합니다. 서로 다른 열일곱 편의 이야기가 한 권의 책으로 이어집니다.</p>
+   <div class="hero-actions">
+    <button class="btn btn-primary" onclick="openAuthorsFor('studio')">내 원고 쓰러가기</button>
+    <button class="btn btn-line" onclick="openAuthorsFor('studio')">공동저자 명단 보기</button>
+   </div>
+   <div class="hero-note">각자의 기억이 모여 한 권의 이야기가 됩니다.</div>
+  </div>
+ </div>
+</section>
+
+<section id="view-authors" class="view">
+ <div class="section-head"><div class="eyebrow" id="authorsEyebrow">THE AUTHORS</div><h1 id="authorsHeading">공동저자 17인 명단</h1><p id="authorsDesc">가나다순으로 정렬되어 있습니다. 본인 이름을 선택하고 PIN 번호로 인증해 입장하세요.</p></div>
+ <div class="panel">
+  <div class="author-grid" id="authorGrid"></div>
+  <p class="muted" style="margin:20px 2px 0">처음 방문하면 본인만 기억할 수 있는 PIN 번호를 설정합니다. 이후 접속 시 같은 PIN 번호로 인증합니다.</p>
+ </div>
+ <div class="actions"><button class="btn btn-line" onclick="showView('home')">메인으로</button></div>
+</section>
+
+<section id="view-studio" class="view">
+ <div class="worktop"><div><div class="eyebrow" style="color:var(--rose);font-size:11px;letter-spacing:.15em;font-weight:bold">MY WRITING ROOM</div><h2 id="studioHeading">작가 작업실</h2><div class="muted">나의 기억과 오늘의 이야기를 차분히 기록해 보세요.</div></div><div class="actions" style="margin:0"><button class="btn btn-soft" onclick="openMyBio()">내 작가 약력</button><button class="btn btn-line" onclick="logoutAuthor()">작업실 나가기</button><button class="btn btn-line" onclick="openAuthorsFor('studio')">저자 명단</button></div></div>
+ <div class="panel">
+  <div class="field"><label for="essayTitle">원고 제목</label><input id="essayTitle" maxlength="120" placeholder="나의 원고 제목을 입력해 주세요"></div>
+  <div class="field"><label for="doodleQuote">열여섯 살의 낙서 또는 한마디</label><textarea id="doodleQuote" placeholder="그때 내가 적었던 말, 낙서, 꿈을 기록해 보세요."></textarea></div>
+  <div class="field"><label for="youthMemory">그 시절의 기억</label><textarea id="youthMemory" placeholder="열여섯 살의 나에게 어떤 일이 있었나요?"></textarea></div>
+  <div class="field"><label>서른여섯 살의 나, 지금 쓰는 이야기</label>
+   <div class="toolbar"><button onclick="format('bold')"><b>굵게</b></button><button onclick="format('italic')"><i>기울임</i></button><button onclick="format('insertUnorderedList')">• 목록</button><button onclick="format('formatBlock','H2')">소제목</button><button onclick="format('formatBlock','BLOCKQUOTE')">인용문</button></div>
+   <div id="essayEditor" class="editor" contenteditable="true" data-placeholder="그때 꾸었던 꿈은 지금 어떤 모습으로 남아 있나요? 기억나는 장면부터 천천히 써 내려가 보세요."></div>
+  </div>
+  <div class="field"><label for="editorNote">편집자에게 전하는 메모 (선택)</label><textarea id="editorNote" placeholder="교정 요청이나 편집 관련 메모를 남겨 주세요."></textarea></div>
+  <div class="field"><label for="fileUpload">문서 파일 및 이미지 첨부</label><input id="fileUpload" type="file" multiple accept=".doc,.docx,.hwp,.hwpx,.pdf,.txt,.rtf,.jpg,.jpeg,.png,.gif,.webp" onchange="handleFiles(this.files)"><div class="muted">문서 파일과 이미지 첨부 가능 · 파일당 최대 2MB, 한 원고 최대 8MB</div><div id="attachmentList" class="attach-list"></div></div>
+  <div class="actions"><button class="btn btn-primary" onclick="saveMyWork()">원고 저장하기</button><button class="btn btn-line" onclick="downloadMyWork()">HTML 백업</button><button class="btn btn-line" onclick="downloadMyWorkTxt()">TXT 다운로드</button><button class="btn btn-line" onclick="printMyWork()">인쇄 / PDF 저장</button><span id="saveStatus" class="status" style="align-self:center"></span></div>
+  <div class="notice" style="margin-top:20px">원고는 저장 버튼을 눌러 저장해 주세요. 다른 사람과 기기를 함께 사용하는 경우 작업실을 나가기 전에 로그아웃해 주세요. 첨부 파일은 원고 데이터와 함께 저장됩니다.</div>
+ </div>
+</section>
+
+<section id="view-bios" class="view">
+  <div class="section-head"><div class="eyebrow">AUTHOR PROFILE</div><h1>작가 약력</h1><p>작가 본인 또는 관리자 인증 후에만 약력을 확인하고 관리할 수 있습니다.</p></div>
+  <div class="panel"><p id="bioAccessMessage" class="muted">상단 ‘작가 약력’ 또는 ‘원고 집필실’에서 본인 이름을 선택하고 PIN 인증 후 이용해 주세요.</p>
+  <div class="actions"><button class="btn btn-line" onclick="openAuthorsFor('bio')">작가 선택 및 PIN 인증</button></div></div>
+</section>
+
+<section id="view-bio-editor" class="view">
+  <div class="section-head"><div class="eyebrow">MY AUTHOR PROFILE</div><h1 id="bioEditorHeading">작가 약력</h1><p>왼쪽은 기존 ‘열여섯의 나’ 약력이며, 오른쪽 ‘서른의 나’ 약력을 직접 작성·수정·삭제하고 작가 사진을 올릴 수 있습니다.</p></div>
+  <div class="panel">
+   <div class="bio-split">
+    <div class="bio-col">
+     <div class="bio-col-head">
+      <h2>열여섯의 나</h2>
+      <span class="bio-badge">기존 기록</span>
+     </div>
+     <div class="bio-readonly-block">
+      <div class="bio-readonly-label">한 줄 소개</div>
+      <div class="bio-readonly-val" id="bio16Headline">불러오는 중...</div>
+     </div>
+     <div class="bio-readonly-block">
+      <div class="bio-readonly-label">소속 및 주요 이력</div>
+      <div class="bio-readonly-val" id="bio16Education">불러오는 중...</div>
+     </div>
+     <div class="bio-readonly-block" style="margin-bottom:0">
+      <div class="bio-readonly-label">작가 소개</div>
+      <div class="bio-readonly-val" id="bio16Intro" style="min-height:110px">불러오는 중...</div>
+     </div>
+    </div>
+
+    <div class="bio-col">
+     <div class="bio-col-head">
+      <h2>서른의 나</h2>
+      <span class="bio-badge thirty">현재 기록</span>
+     </div>
+     <div class="field" style="margin-top:0">
+      <label for="bio30Photo">작가 사진 이미지 파일</label>
+      <div class="bio-photo-box">
+       <div class="bio-photo-preview" id="bio30PhotoPreview"><span>사진 없음</span></div>
+       <div style="flex:1;min-width:170px">
+        <input id="bio30Photo" type="file" accept="image/*" onchange="handleBio30Photo(this.files)">
+        <div class="muted" style="margin-top:5px">JPG, PNG, WEBP 등 이미지 파일 (최대 2MB)</div>
+        <button type="button" class="btn btn-line" style="padding:6px 12px;font-size:12px;margin-top:8px" onclick="clearBio30Photo()">사진 제거</button>
+       </div>
+      </div>
+     </div>
+     <div class="field"><label for="bio30Headline">한 줄 소개</label><input id="bio30Headline" maxlength="160" placeholder="서른의 나를 소개하는 한 문장을 입력해 주세요."></div>
+     <div class="field"><label for="bio30Education">소속 및 주요 이력</label><textarea id="bio30Education" maxlength="3000" placeholder="현재 소속, 전공, 활동 및 주요 이력을 입력해 주세요."></textarea></div>
+     <div class="field"><label for="bio30Intro">작가 소개</label><textarea id="bio30Intro" maxlength="5000" placeholder="서른의 시선으로 독자에게 전하고 싶은 작가 소개를 입력해 주세요."></textarea></div>
+    </div>
+   </div>
+
+   <div class="actions">
+    <button class="btn btn-primary" onclick="saveBio30()">저장</button>
+    <button class="btn btn-soft" onclick="saveBio30(true)">수정</button>
+    <button class="btn btn-line" onclick="deleteBio30()">삭제</button>
+    <button class="btn btn-line" onclick="showView('studio')">원고 집필실로</button>
+   </div>
+   <p class="muted" id="bioUpdatedAt" style="margin-top:12px"></p>
+  </div>
+</section>
+
+<section id="view-preview" class="view">
+ <div class="section-head"><div class="eyebrow">BOOK PREVIEW</div><h1>드림낙서 2 미리보기</h1><p>관리자가 마지막으로 저장한 원고를 가나다순으로 모아 책의 흐름을 미리 살펴봅니다.</p></div>
+ <div class="preview-layout">
+  <aside class="preview-toc panel"><h3>가편집 목차 (가나다순)</h3><div id="previewToc" class="toc-list"><p class="muted">미리보기를 불러오는 중입니다.</p></div></aside>
+  <div class="preview-book panel"><div class="preview-book-head"><span>《드림낙서 2》 · 가편집본</span><span id="previewDate" class="muted"></span></div><div id="previewChapters"><p class="muted">아직 관리자가 저장한 미리보기가 없습니다.</p></div></div>
+ </div>
+ <div class="actions"><button class="btn btn-line" onclick="showView('home')">메인으로</button><button class="btn btn-line" onclick="loadPreview()">새로고침</button></div>
+</section>
+
+<section id="view-board" class="view">
+  <div class="section-head"><div class="eyebrow">COMMUNITY BOARD</div><h1>소통 게시판</h1><p>서로의 낙서와 원고에 응원을 남기고, 가편집 의견과 출판 아이디어를 나눠 보세요.</p></div>
+  <div class="board-layout">
+   <aside class="board-compose panel">
+    <h2>집필진 소통 &amp; 편집 노트</h2><p class="muted">서로의 낙서 기록에 응원을 남기거나, 가편집 방향·챕터 연결 아이디어를 공유해 보세요.</p>
+    <div class="field"><label for="boardAuthor">작성자 (17인 공동저자)</label><select id="boardAuthor"></select></div>
+    <div class="field" id="boardPinField"><label for="boardPin">본인 PIN</label><input id="boardPin" type="password" inputmode="numeric" maxlength="12" placeholder="작업실에서 설정한 PIN"></div>
+    <div id="boardAdminNote" class="notice" hidden>관리자 계정으로 참여합니다. 게시글과 댓글은 ‘권순부선생님’으로 표시됩니다.</div>
+    <button class="btn btn-line" id="boardAdminToggle" onclick="toggleBoardAdmin()" style="width:100%;margin-bottom:8px">관리자 모드로 참여</button>
+    <div class="field"><label for="boardCategory">말머리</label><select id="boardCategory"><option>응원·공감</option><option>가편집 의견</option><option>16세 낙서 소환</option><option>출판·표지 아이디어</option></select></div>
+    <div class="field"><label for="boardTitle">제목 (선택)</label><input id="boardTitle" maxlength="120" placeholder="내용에서 자동으로 제목을 만들 수 있어요."></div>
+    <div class="field"><label for="boardContent">메시지 내용</label><textarea id="boardContent" maxlength="4000" placeholder="친구들에게 전하고 싶은 말이나 가편집 아이디어를 적어주세요."></textarea></div>
+    <button class="btn btn-dark" onclick="submitBoardPost()" style="width:100%">소통 보드에 올리기</button>
+   </aside>
+   <section class="board-feed">
+    <div class="board-filterbar panel">
+     <strong>전체 소통 기록 (<span id="boardCount">0</span>건)</strong>
+     <div class="board-filters" id="boardFilters">
+      <button class="active" data-category="전체" onclick="setBoardFilter('전체')">전체</button>
+      <button data-category="응원·공감" onclick="setBoardFilter('응원·공감')">응원·공감</button>
+      <button data-category="가편집 의견" onclick="setBoardFilter('가편집 의견')">가편집 의견</button>
+      <button data-category="16세 낙서 소환" onclick="setBoardFilter('16세 낙서 소환')">16세 낙서 소환</button>
+      <button data-category="출판·표지 아이디어" onclick="setBoardFilter('출판·표지 아이디어')">출판·표지 아이디어</button>
+     </div>
+    </div>
+    <div id="boardPosts" class="board-posts"><div class="panel muted">게시글을 불러오는 중입니다.</div></div>
+   </section>
+  </div>
+</section>
+
+<section id="view-admin" class="view">
+ <div class="section-head"><div class="eyebrow">EDITOR DESK</div><h1>관리자 작업실</h1><p>공동저자 원고, 작가 약력, 집필 진행 상황을 PIN 없이 바로 확인하고 수정할 수 있습니다.</p></div>
+ <div id="adminLogin" class="panel" style="max-width:500px;margin:auto">
+  <h2 style="font:700 24px 'Gowun Batang';margin:0 0 8px">관리자 인증</h2><p class="muted">등록된 Supabase 관리자 계정으로 로그인해 주세요.</p>
+  <div class="field"><label for="adminEmail">관리자 이메일</label><input id="adminEmail" type="email" autocomplete="username" placeholder="관리자 이메일"></div>
+  <div class="field"><label for="adminPassword">비밀번호</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="관리자 비밀번호"></div>
+  <button class="btn btn-primary" style="width:100%" onclick="adminLogin()">인증하고 입장하기</button>
+  <p class="muted" style="margin-top:12px">관리자 계정은 Supabase Auth에 등록되어 있어야 하며, 지정된 관리자 UID와 일치해야 합니다.</p>
+ </div>
+ <div id="adminDashboard" class="panel" hidden>
+  <div class="worktop"><h2>공동저자 원고 및 약력 관리</h2><div class="actions" style="margin:0"><button class="btn btn-primary" onclick="adminPublishPreview()">미리보기 저장 / 갱신</button><button class="btn btn-line" onclick="adminLogout()">로그아웃</button></div></div>
+  <p class="notice">미리보기 화면은 이 버튼을 눌렀을 때의 원고를 기준으로 갱신됩니다. 저자가 원고를 저장해도 미리보기에는 자동 반영되지 않으며, 최종 공개 시 관리자만 갱신할 수 있습니다.</p>
+  <div id="adminKpis" class="admin-grid"></div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>저자</th><th>원고 제목</th><th>진행 상태</th><th>최근 수정</th><th>관리</th></tr></thead>
+    <tbody id="adminRows"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="footer"><div class="shell">《드림낙서 2》 · 서른 살의 시선으로, 열여섯 살의 낙서를 다시 쓰다</div></footer>
+
+<!-- 화면 오른쪽 하단 관리자 모드 진입 버튼 -->
+<button type="button" class="stealth-admin" aria-label="관리자 모드" onclick="openAdminGate()">관리자</button>
+
+<!-- PIN 입력 모달 -->
+<div id="pinModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+ <div class="modal-box"><h3 id="pinTitle">작업실 입장 인증</h3><p id="pinDescription" class="muted">본인 확인을 위해 PIN 번호를 입력해 주세요.</p>
+ <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="4~12자리 PIN 번호">
+ <div id="pinConfirmWrap" hidden><input id="pinConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" placeholder="PIN 번호 다시 입력"></div>
+ <div class="actions"><button id="pinSubmitButton" class="btn btn-primary" style="flex:1" onclick="submitPin()">확인</button><button class="btn btn-line" onclick="closePin()">취소</button></div></div>
+</div>
+
+<!-- 관리자 '원고 보기·수정' 모달 (PIN 없이 바로 열람/수정 가능) -->
+<div id="adminManuscriptModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="adminMsModalTitle">
+ <div class="modal-box modal-wide">
+  <h3 id="adminMsModalTitle">작가 원고 보기·수정</h3>
+  <p class="muted" style="margin:0 0 12px">관리자 권한으로 PIN 번호 없이 해당 작가의 원고를 바로 열람하고 수정할 수 있습니다.</p>
+  <div class="field"><label for="adminMsTitle">원고 제목</label><input id="adminMsTitle" maxlength="500" placeholder="원고 제목"></div>
+  <div class="field"><label for="adminMsQuote">열여섯 살의 낙서 또는 한마디</label><textarea id="adminMsQuote" placeholder="열여섯 살의 낙서 또는 한마디"></textarea></div>
+  <div class="field"><label for="adminMsMemory">그 시절의 기억</label><textarea id="adminMsMemory" placeholder="그 시절의 기억"></textarea></div>
+  <div class="field"><label for="adminMsBody">서른여섯 살의 이야기 본문 (HTML 가능)</label><textarea id="adminMsBody" style="min-height:170px;font-family:'Gowun Batang',serif" placeholder="서른여섯 살의 이야기 본문"></textarea></div>
+  <div class="field"><label for="adminMsNote">편집자 메모</label><textarea id="adminMsNote" style="min-height:72px" placeholder="편집자 메모"></textarea></div>
+  <div class="field"><label for="adminMsStatus">진행 상태</label>
+   <select id="adminMsStatus">
+    <option value="draft">작성 중</option>
+    <option value="review">검토 요청</option>
+    <option value="completed">완료</option>
+   </select>
+  </div>
+  <div class="actions">
+   <button type="button" class="btn btn-primary" onclick="saveAdminManuscriptModal()">원고 저장</button>
+   <button type="button" class="btn btn-line" onclick="closeAdminManuscriptModal()">닫기</button>
+  </div>
+ </div>
+</div>
+
+<!-- 관리자 '약력 보기·수정' 모달 -->
+<div id="adminBioModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="adminBioModalTitle">
+ <div class="modal-box modal-wide">
+  <h3 id="adminBioModalTitle">작가 약력 보기·수정</h3>
+  <p class="muted" style="margin:0 0 14px">저자의 ‘열여섯의 나’ 약력을 확인하고, ‘서른의 나’ 약력 및 사진을 PIN 없이 열람하거나 수정할 수 있습니다.</p>
+  <div class="bio-split">
+   <div class="bio-col">
+    <div class="bio-col-head"><h2>열여섯의 나</h2><span class="bio-badge">기존 기록</span></div>
+    <div class="bio-readonly-block">
+     <div class="bio-readonly-label">한 줄 소개</div>
+     <div class="bio-readonly-val" id="adminBio16Headline">-</div>
+    </div>
+    <div class="bio-readonly-block">
+     <div class="bio-readonly-label">소속 및 주요 이력</div>
+     <div class="bio-readonly-val" id="adminBio16Education">-</div>
+    </div>
+    <div class="bio-readonly-block" style="margin-bottom:0">
+     <div class="bio-readonly-label">작가 소개</div>
+     <div class="bio-readonly-val" id="adminBio16Intro" style="min-height:100px">-</div>
+    </div>
+   </div>
+
+   <div class="bio-col">
+    <div class="bio-col-head"><h2>서른의 나</h2><span class="bio-badge thirty">관리자 수정</span></div>
+    <div class="field" style="margin-top:0">
+     <label for="adminBio30Photo">작가 사진 이미지 파일</label>
+     <div class="bio-photo-box">
+      <div class="bio-photo-preview" id="adminBio30PhotoPreview"><span>사진 없음</span></div>
+      <div style="flex:1;min-width:160px">
+       <input id="adminBio30Photo" type="file" accept="image/*" onchange="handleAdminBio30Photo(this.files)">
+       <div class="muted" style="margin-top:4px">최대 2MB 이미지 파일</div>
+       <button type="button" class="btn btn-line" style="padding:6px 11px;font-size:12px;margin-top:6px" onclick="clearAdminBio30Photo()">사진 제거</button>
+      </div>
+     </div>
+    </div>
+    <div class="field"><label for="adminBio30Headline">한 줄 소개</label><input id="adminBio30Headline" maxlength="160" placeholder="서른의 나 한 줄 소개"></div>
+    <div class="field"><label for="adminBio30Education">소속 및 주요 이력</label><textarea id="adminBio30Education" maxlength="3000" placeholder="서른의 나 소속 및 주요 이력"></textarea></div>
+    <div class="field"><label for="adminBio30Intro">작가 소개</label><textarea id="adminBio30Intro" maxlength="5000" placeholder="서른의 나 작가 소개"></textarea></div>
+   </div>
+  </div>
+  <div class="actions">
+   <button type="button" class="btn btn-primary" onclick="saveAdminBioModal()">약력 저장</button>
+   <button type="button" class="btn btn-line" onclick="deleteAdminBio30Modal()">서른의 나 삭제</button>
+   <button type="button" class="btn btn-line" onclick="closeAdminBioModal()">닫기</button>
+  </div>
+ </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+const SUPABASE_URL='https://susfxvtsampovqaqdaeh.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_SdKJ4L_jxXVNXxqdz9hZuA_ak7Phb_S';
+const ADMIN_UID='3e499c7d-71b3-4ab6-8c98-8f19be3be79a';
+const AUTHORS=['김도연','김예은','문정원','서가은','서은비','신지효','왕서연','우수연','이다정','이서희','이수빈','이수정','지한영','최예주','한도연','한수연','황희진'];
+
+// migration_dream_doodle_2_v2.sql에 정의된 열여섯 살 기준 기본 약력
+const INITIAL_16_BIOS={
+ '김도연':{headline:'꿈꾸는 것을 좋아하는 천안서여자중학교 3학년 학생',education:'천안서여자중학교 3학년 재학',intro:'키가 커 소녀티를 벗은 듯하지만 꿈꾸는 것을 좋아함. 아직 명확한 꿈은 없으나 “늘 밝은 마음으로 매사에 최선을 다하자.”라는 다짐을 지키려 노력하며, 가끔 반복되는 일상에서 벗어나 여행을 떠나고 싶어 함.'},
+ '김예은':{headline:'연예인을 좋아하는 평범한 16세 소녀',education:'천안서여자중학교 재학',intro:'천안서여자중학교에 다니고 있으며, 연예인을 좋아하는 평범한 16세 소녀.'},
+ '문정원':{headline:'외교관을 꿈꾸는 학생',education:'',intro:'독서를 즐기고 바이올린 선율이 조금 나아졌을 때 작은 행복을 느낌. ‘스마트한 머리와 따뜻한 마음’을 모토로 성실하게 생활하려 노력함.'},
+ '서가은':{headline:'단점만큼 장점도 많은 천안서여자중학교 2학년 학생',education:'천안서여자중학교 2학년 재학',intro:'귀찮은 일을 싫어해 가끔 게으르기도 하지만 해야 할 일은 묵묵히 해내는 스타일이며, 단점만큼 장점도 많은 아이.'},
+ '서은비':{headline:'조용하지만 밝고 쾌활한 학생',education:'천안서여자중학교 재학',intro:'조용하고 과묵해 보이지만 속은 밝고 쾌활함. 성실하고 책임감이 강해 맡은 일을 말없이 해내며, 천안서여자중학교에 재학 중.'},
+ '신지효':{headline:'생명 과학 분야 변리사를 꿈꾸는 긍정의 아이콘',education:'초등학교부터 중학교까지 학급 임원을 맡았으며, 일본어 동아리와 영어 자율동아리 회장으로 활동 중',intro:'초등학교부터 중학교까지 학급 임원을 맡으며 학교·학급 행사에 적극적으로 참여하는 ‘긍정의 아이콘’. 생명 과학 관련 도서를 읽고 지식을 쌓아 생명 과학 분야 변리사를 꿈꿈.'},
+ '왕서연':{headline:'다양한 경험을 통해 꿈을 찾고 싶은 학생',education:'2000년 천안에서 태어나 계속 천안에서 살고 있음.',intro:'운동을 좋아하고 잘하며, 기타 연주·여행·사진 촬영을 즐김. 다양한 경험을 통해 꿈을 찾고 싶어 함.'},
+ '우수연':{headline:'발랄하고 생기 넘치는 16세 학생',education:'',intro:'조금 투덜거리더라도 맡은 일을 묵묵히 해내며, 완벽함을 추구하지만 친구들 사이에서는 ‘허당’으로 불림.'},
+ '이다정':{headline:'이루고 싶은 일이 많은 16세 소녀',education:'',intro:'소망을 이루기 위해 현재 주어진 일을 조금씩 해내며 나아가고 있고, 힘든 주변 사람들에게 웃음으로 다가가는 좋은 친구가 되려 함.'},
+ '이서희':{headline:'여러 분야에 도전하는 밝고 긍정적인 소녀',education:'',intro:'여러 분야에 관심이 많아 이것저것 도전하기를 좋아하며, 이따금 실패나 좌절을 겪어도 항상 긍정적으로 해내려 하는 밝은 소녀.'},
+ '이수빈':{headline:'의욕이 넘치는 15세 학생',education:'단란한 가족의 장녀',intro:'단란한 가족의 장녀로 사랑받으며 자라는 15세 학생. 실천을 어려워하지만 의욕이 넘치고, 할 것과 하고 싶은 것이 많음.'},
+ '이수정':{headline:'아나운서를 꿈꾸는 무한긍정의 아이콘',education:'',intro:'활달한 성격과 웃는 얼굴의 긍정 에너지로 친구들에게 SNS 웃음 이모티콘을 닮았다는 말을 들음. 친구들의 이야기를 잘 들어주고 꿈을 향해 꾸준히 노력하는 ‘무한긍정의 아이콘’.'},
+ '지한영':{headline:'생명 과학 분야에 관심이 많은 학생',education:'',intro:'생명 과학 분야에 관심이 많으며, 책에서 얻은 깨달음을 친구들과 후배들에게 나눠주고 싶은 꿈을 가짐.'},
+ '최예주':{headline:'의외로 엉뚱하고 귀여운 마스코트',education:'',intro:'올바른 판단력과 꼼꼼함을 갖췄으며, 가끔 일상에서 자유를 원해 생각 밖의 모습을 보이는 의외의 엉뚱하고 귀여운 ‘귀요미’ 마스코트.'},
+ '한도연':{headline:'호기심이 가득하고 내일을 기대하는 15세 학생',education:'',intro:'모든 것에 관심이 많고 호기심이 가득하며 재미있으면 취미로 삼는 15세 학생. 하루하루가 재미있고 내일을 기대한다는 점에서 다른 또래와 다르다고 생각함.'},
+ '한수연':{headline:'흥과 재치, 용기와 카리스마를 지닌 리더',education:'',intro:'활발하고 장난기 넘치며 흥과 재치로 사람들을 즐겁게 하는 리더십 있는 소녀. 아닌 건 아니라고 말할 줄 아는 용기와 냉철하고 카리스마 있는 면모도 지님.'},
+ '황희진':{headline:'웃음과 즐거움을 추구하는 드림 리스트의 소유자',education:'',intro:'사소한 일부터 세계 일주·현지인처럼 살아보기 등 불가능해 보이는 일까지 하고 싶은 일이 많은 학생. 고등학교 진학 직전인 16세에 이루고 싶은 드림 리스트가 가득 차 있으며, 웃음과 즐거움을 추구하고 “내일 지구가 없어진다고 해도 한 그루의 사과나무를 심을 생각”이라는 포부를 밝힘.'}
+};
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let currentAuthor=null,currentPin=null,pendingAuthor=null,pinIsNew=false,attachments=[],adminUser=null,adminData=[];
+let postAuthTarget='studio';
+let bio30PhotoData='';
+let adminEditingAuthor=null,adminBio30PhotoData='';
+let adminEditingManuscriptAuthor=null;
+const $=id=>document.getElementById(id);
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',3000)}
+
+function openAuthorsFor(target='studio'){
+  postAuthTarget=target;
+  if(target==='bio'&&currentAuthor&&currentPin){
+    openBioForAuthor(currentAuthor);
+    return;
+  }
+  if(target==='studio'&&currentAuthor&&currentPin){
+    showView('studio');
+    return;
+  }
+  if(target==='bio'){
+    $('authorsEyebrow').textContent='AUTHOR BIO · PIN AUTH';
+    $('authorsHeading').textContent='작가 약력 입장';
+    $('authorsDesc').textContent='본인 이름을 선택하고 PIN 번호로 인증한 뒤 ‘열여섯의 나’ 및 ‘서른의 나’ 약력을 확인·관리하세요.';
+  }else{
+    $('authorsEyebrow').textContent='THE AUTHORS';
+    $('authorsHeading').textContent='공동저자 17인 명단';
+    $('authorsDesc').textContent='가나다순으로 정렬되어 있습니다. 본인 이름을 선택하고 PIN 번호로 인증해 개인 작업실에 입장하세요.';
+  }
+  showView('authors');
+}
+
+function showView(name){
+  if((name==='bio-editor'||name==='bios')&&!currentAuthor&&!adminUser){
+    openAuthorsFor('bio');
+    toast('작가 이름을 선택하고 PIN 번호로 인증해 주세요.');
+    return;
+  }
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const target=$('view-'+name);
+  if(!target){toast('페이지를 찾을 수 없습니다.');return}
+  target.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='authors')renderAuthors();
+  if(name==='bios')loadBios();
+  if(name==='preview')loadPreview();
+  if(name==='board'){ $('boardAdminNote').hidden=true;$('boardPinField').hidden=false;$('boardAuthor').disabled=false;$('boardAdminToggle').textContent='관리자 모드로 참여';loadBoard();}
+  if(name==='admin'&&adminUser)loadAdminData();
+}
+
+function renderAuthors(){
+  $('authorGrid').innerHTML=AUTHORS.map((n,i)=>{
+    const hint=postAuthTarget==='bio'?'작가 약력 열기 →':'나의 작업실 입장 →';
+    return `<button class="author-card" onclick="beginAuthorLogin(${i})"><span class="number">${String(i+1).padStart(2,'0')}</span><span><span class="author-name">${n}</span><span class="author-hint">${hint}</span></span></button>`;
+  }).join('');
+}
+
+async function beginAuthorLogin(index){
+ pendingAuthor=AUTHORS[index];pinIsNew=false;$('pinInput').value='';$('pinConfirm').value='';$('pinConfirmWrap').hidden=true;
+ const suffix=postAuthTarget==='bio'?' 작가 약력':' 작가 작업실';
+ $('pinTitle').textContent=pendingAuthor+suffix;
+ $('pinDescription').textContent='등록한 PIN 번호를 입력해 주세요.';
+ $('pinSubmitButton').textContent='입장하기';
+ try{
+  const {data,error}=await db.rpc('dd2_v1_author_pin_status',{p_author_name:pendingAuthor});if(error)throw error;
+  pinIsNew=!data?.has_pin;
+  if(pinIsNew){$('pinDescription').textContent='처음 방문하셨군요! 앞으로 사용할 숫자 4~12자리 PIN을 직접 설정해 주세요. 다음 방문부터 같은 PIN으로 입장합니다.';$('pinConfirmWrap').hidden=false;$('pinInput').placeholder='새 PIN 번호 설정';$('pinInput').autocomplete='new-password';$('pinSubmitButton').textContent='PIN 설정하고 입장하기';}
+  else{$('pinInput').placeholder='등록한 PIN 번호';$('pinInput').autocomplete='current-password';}
+ }catch(e){toast('서버 연결 또는 데이터베이스 설정을 확인해 주세요.');console.error(e);return}
+ $('pinModal').classList.add('open');setTimeout(()=>$('pinInput').focus(),100)
+}
+
+function closePin(){$('pinModal').classList.remove('open');pendingAuthor=null;pinIsNew=false}
+
+async function submitPin(){
+ const pin=$('pinInput').value.trim();if(!/^\d{4,12}$/.test(pin)){toast('PIN 번호는 숫자 4~12자리로 입력해 주세요.');return}
+ if(pinIsNew){
+  if(pin!==$('pinConfirm').value.trim()){toast('PIN 번호가 서로 일치하지 않습니다.');return}
+  const {data,error}=await db.rpc('dd2_v1_author_register_pin',{p_author_name:pendingAuthor,p_new_pin:pin});
+  if(error||data!==true){toast(error?.message?.includes('이미 PIN')?'이미 PIN이 설정되어 있습니다. 기존 PIN으로 입장해 주세요.':'PIN 설정에 실패했습니다. 다시 시도해 주세요.');console.error(error);return}
+  const {data:row,error:getError}=await db.rpc('dd2_v1_author_get',{p_author_name:pendingAuthor,p_pin:pin});
+  if(getError||!row){toast('PIN은 설정되었지만 입장에 실패했습니다. 다시 로그인해 주세요.');console.error(getError);return}
+  currentAuthor=pendingAuthor;currentPin=pin;
+  const dest=postAuthTarget;
+  closePin();
+  loadStudio(row);
+  if(dest==='bio'){await openBioForAuthor(currentAuthor);toast(currentAuthor+' 작가의 PIN 설정과 약력 입장이 완료되었습니다.');}
+  else{showView('studio');toast(currentAuthor+' 작가의 PIN 설정과 입장이 완료되었습니다.');}
+  return;
+ }
+ const {data,error}=await db.rpc('dd2_v1_author_get',{p_author_name:pendingAuthor,p_pin:pin});if(error||!data){toast('PIN 번호가 올바르지 않습니다.');return}
+ currentAuthor=pendingAuthor;currentPin=pin;
+ const dest=postAuthTarget;
+ closePin();
+ loadStudio(data);
+ if(dest==='bio'){await openBioForAuthor(currentAuthor);toast(currentAuthor+' 작가 약력에 입장했습니다.');}
+ else{showView('studio');toast(currentAuthor+' 작가 작업실에 입장했습니다.');}
+}
+
+function loadStudio(row){$('studioHeading').textContent=currentAuthor+' 작가의 작업실';$('essayTitle').value=row.essay_title||'';$('doodleQuote').value=row.doodle_quote||'';$('youthMemory').value=row.youth_memory||'';$('essayEditor').innerHTML=row.essay_body_html||'';$('editorNote').value=row.editor_note||'';attachments=Array.isArray(row.attachments)?row.attachments:[];renderAttachments();$('saveStatus').textContent=''}
+async function logoutAuthor(){currentAuthor=null;currentPin=null;attachments=[];showView('home');toast('작업실에서 로그아웃했습니다.')}
+
+/* 작가 약력(열여섯의 나 / 서른의 나) 처리 */
+function getLocalBio30Key(author){return 'dd2_bio30_v1_'+author}
+function readLocalBio30(author){
+  try{
+    const raw=localStorage.getItem(getLocalBio30Key(author));
+    return raw?JSON.parse(raw):null;
+  }catch(_){return null}
+}
+function writeLocalBio30(author,obj){
+  try{
+    if(!obj){localStorage.removeItem(getLocalBio30Key(author));return}
+    localStorage.setItem(getLocalBio30Key(author),JSON.stringify(obj));
+  }catch(_){}
+}
+function parseBio30Payload(raw){
+  if(!raw)return {headline:'',education:'',intro:'',photo:'',updated_at:''};
+  if(typeof raw==='string'){
+    try{
+      const parsed=JSON.parse(raw);
+      if(parsed && typeof parsed==='object' && parsed.__dd2_bio30){
+        return {
+          headline:parsed.headline||'',
+          education:parsed.education||'',
+          intro:parsed.intro||'',
+          photo:parsed.photo||'',
+          updated_at:parsed.updated_at||''
+        };
+      }
+    }catch(_){}
+    return {headline:'',education:'',intro:raw,photo:'',updated_at:''};
+  }
+  return {
+    headline:raw.headline||'',
+    education:raw.education||'',
+    intro:raw.intro||'',
+    photo:raw.photo||'',
+    updated_at:raw.updated_at||''
+  };
+}
+function serializeBio30Payload({headline,education,intro,photo}){
+  return JSON.stringify({
+    __dd2_bio30:true,
+    headline:headline||'',
+    education:education||'',
+    intro:intro||'',
+    photo:photo||'',
+    updated_at:new Date().toISOString()
+  });
+}
+
+function renderPhotoPreview(elId,dataUrl,alt){
+  const box=$(elId);
+  if(dataUrl){
+    box.innerHTML=`<img src="${dataUrl}" alt="${escapeAttr(alt||'작가 사진')}">`;
+  }else{
+    box.innerHTML='<span>사진 없음</span>';
+  }
+}
+
+function renderBio30PhotoPreview(){renderPhotoPreview('bio30PhotoPreview',bio30PhotoData,'서른의 나 작가 사진')}
+
+function handleBio30Photo(files){
+  const file=files?.[0];
+  if(!file)return;
+  if(!file.type.startsWith('image/')){toast('이미지 파일만 선택해 주세요.');$('bio30Photo').value='';return}
+  if(file.size>2*1024*1024){toast('사진 파일 크기는 2MB 이하로 올려 주세요.');$('bio30Photo').value='';return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    bio30PhotoData=reader.result||'';
+    renderBio30PhotoPreview();
+    toast('작가 사진이 선택되었습니다. [저장] 버튼을 눌러 반영하세요.');
+  };
+  reader.readAsDataURL(file);
+  $('bio30Photo').value='';
+}
+
+function clearBio30Photo(){
+  bio30PhotoData='';
+  renderBio30PhotoPreview();
+}
+
+function resetBio30Form(){
+  bio30PhotoData='';
+  renderBio30PhotoPreview();
+  $('bio30Headline').value='';
+  $('bio30Education').value='';
+  $('bio30Intro').value='';
+}
+
+async function openBioForAuthor(authorName){
+  if(!currentAuthor||!currentPin){openAuthorsFor('bio');return}
+  $('bioEditorHeading').textContent=authorName+' 작가 약력';
+  const base16=INITIAL_16_BIOS[authorName]||{headline:'',education:'',intro:''};
+  $('bio16Headline').textContent=base16.headline||'등록된 내용 없음';
+  $('bio16Education').textContent=base16.education||'등록된 내용 없음';
+  $('bio16Intro').textContent=base16.intro||'등록된 내용 없음';
+
+  resetBio30Form();
+  $('bioUpdatedAt').textContent='서른의 나 약력: 아직 저장된 내용이 없습니다.';
+  showView('bio-editor');
+
+  const local30=readLocalBio30(authorName);
+  let remote30=null;
+  try{
+    const {data,error}=await db.rpc('dd2_v1_bio_get',{p_author_name:authorName,p_pin:currentPin});
+    if(!error && data){
+      const parsed=parseBio30Payload(data.intro||data.education||data.headline);
+      if(parsed.headline||parsed.education||parsed.intro||parsed.photo){
+        remote30={...parsed,updated_at:data.updated_at||parsed.updated_at||''};
+      }
+    }
+  }catch(e){console.error(e)}
+
+  const chosen=remote30 || (local30 && (local30.headline||local30.education||local30.intro||local30.photo) ? local30 : null);
+  if(chosen){
+    $('bio30Headline').value=chosen.headline||'';
+    $('bio30Education').value=chosen.education||'';
+    $('bio30Intro').value=chosen.intro||'';
+    bio30PhotoData=chosen.photo||'';
+    renderBio30PhotoPreview();
+    $('bioUpdatedAt').textContent=chosen.updated_at?'서른의 나 최근 저장: '+new Date(chosen.updated_at).toLocaleString('ko-KR'):'서른의 나 약력이 저장되어 있습니다.';
+  }
+}
+
+function openMyBio(){
+  if(!currentAuthor||!currentPin){openAuthorsFor('bio');return}
+  openBioForAuthor(currentAuthor);
+}
+
+async function saveBio30(isEdit=false){
+  if(!currentAuthor||!currentPin){toast('작가 본인 인증이 필요합니다.');return}
+  const headline=$('bio30Headline').value.trim();
+  const education=$('bio30Education').value.trim();
+  const intro=$('bio30Intro').value.trim();
+  const nowIso=new Date().toISOString();
+  const record={headline,education,intro,photo:bio30PhotoData,updated_at:nowIso};
+  writeLocalBio30(currentAuthor,record);
+
+  const base16=INITIAL_16_BIOS[currentAuthor]||{headline:'',education:'',intro:''};
+  const encoded=serializeBio30Payload(record);
+
+  try{
+    const {error}=await db.rpc('dd2_v1_bio_save',{
+      p_author_name:currentAuthor,
+      p_pin:currentPin,
+      p_headline:base16.headline||'',
+      p_education:base16.education||'',
+      p_intro:encoded
+    });
+    if(error){console.error(error)}
+  }catch(e){console.error(e)}
+
+  $('bioUpdatedAt').textContent='서른의 나 최근 '+(isEdit?'수정':'저장')+': '+new Date(nowIso).toLocaleString('ko-KR');
+  toast(isEdit?'‘서른의 나’ 약력을 수정했습니다.':'‘서른의 나’ 약력을 저장했습니다.');
+}
+
+async function deleteBio30(){
+  if(!currentAuthor||!currentPin){toast('작가 본인 인증이 필요합니다.');return}
+  if(!confirm('‘서른의 나’ 약력과 사진을 삭제할까요? (왼쪽 ‘열여섯의 나’ 약력은 유지됩니다.)'))return;
+  writeLocalBio30(currentAuthor,null);
+  resetBio30Form();
+
+  const base16=INITIAL_16_BIOS[currentAuthor]||{headline:'',education:'',intro:''};
+  try{
+    await db.rpc('dd2_v1_bio_save',{
+      p_author_name:currentAuthor,
+      p_pin:currentPin,
+      p_headline:base16.headline||'',
+      p_education:base16.education||'',
+      p_intro:''
+    });
+  }catch(e){console.error(e)}
+
+  $('bioUpdatedAt').textContent='서른의 나 약력이 삭제되었습니다.';
+  toast('‘서른의 나’ 약력을 삭제했습니다.');
+}
+
+async function loadBios(){
+  if(!currentAuthor&&!adminUser){openAuthorsFor('bio');return}
+  if(adminUser){showView('admin');return}
+  await openBioForAuthor(currentAuthor);
+}
+
+/* 관리자용 '원고 보기·수정' 모달 (PIN 없이 직접 편집 및 저장) */
+function adminEdit(name){
+  if(!adminUser){toast('관리자 인증이 필요합니다.');return}
+  const row=adminData.find(x=>x.author_name===name);
+  if(!row){toast('원고 데이터를 찾을 수 없습니다.');return}
+  adminEditingManuscriptAuthor=name;
+  $('adminMsModalTitle').textContent=name+' 작가 원고 보기·수정';
+  $('adminMsTitle').value=row.essay_title||'';
+  $('adminMsQuote').value=row.doodle_quote||'';
+  $('adminMsMemory').value=row.youth_memory||'';
+  $('adminMsBody').value=row.essay_body_html||'';
+  $('adminMsNote').value=row.editor_note||'';
+  $('adminMsStatus').value=row.status||'draft';
+  $('adminManuscriptModal').classList.add('open');
+}
+
+function closeAdminManuscriptModal(){
+  $('adminManuscriptModal').classList.remove('open');
+  adminEditingManuscriptAuthor=null;
+}
+
+async function saveAdminManuscriptModal(){
+  if(!adminUser||!adminEditingManuscriptAuthor){toast('관리자 인증이 필요합니다.');return}
+  const name=adminEditingManuscriptAuthor;
+  const row=adminData.find(x=>x.author_name===name)||{};
+  const payload={
+    p_author_name:name,
+    p_essay_title:$('adminMsTitle').value,
+    p_doodle_quote:$('adminMsQuote').value,
+    p_youth_memory:$('adminMsMemory').value,
+    p_essay_body_html:$('adminMsBody').value,
+    p_editor_note:$('adminMsNote').value,
+    p_attachments:row.attachments||[],
+    p_status:$('adminMsStatus').value||'draft'
+  };
+  const {error}=await db.rpc('dd2_v1_admin_update',payload);
+  if(error){toast('원고 수정에 실패했습니다.');console.error(error);return}
+  toast(name+' 작가의 원고를 수정했습니다.');
+  closeAdminManuscriptModal();
+  await loadAdminData();
+}
+
+/* 관리자용 '약력 보기·수정' 모달 */
+function handleAdminBio30Photo(files){
+  const file=files?.[0];
+  if(!file)return;
+  if(!file.type.startsWith('image/')){toast('이미지 파일만 선택해 주세요.');$('adminBio30Photo').value='';return}
+  if(file.size>2*1024*1024){toast('사진 파일 크기는 2MB 이하로 올려 주세요.');$('adminBio30Photo').value='';return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    adminBio30PhotoData=reader.result||'';
+    renderPhotoPreview('adminBio30PhotoPreview',adminBio30PhotoData,'서른의 나 작가 사진');
+  };
+  reader.readAsDataURL(file);
+  $('adminBio30Photo').value='';
+}
+
+function clearAdminBio30Photo(){
+  adminBio30PhotoData='';
+  renderPhotoPreview('adminBio30PhotoPreview','','서른의 나 작가 사진');
+}
+
+function closeAdminBioModal(){
+  $('adminBioModal').classList.remove('open');
+  adminEditingAuthor=null;
+  adminBio30PhotoData='';
+}
+
+async function openAdminBioModal(name){
+  if(!adminUser){toast('관리자 인증이 필요합니다.');return}
+  adminEditingAuthor=name;
+  $('adminBioModalTitle').textContent=name+' 작가 약력 보기·수정';
+  const base16=INITIAL_16_BIOS[name]||{headline:'',education:'',intro:''};
+  $('adminBio16Headline').textContent=base16.headline||'등록된 내용 없음';
+  $('adminBio16Education').textContent=base16.education||'등록된 내용 없음';
+  $('adminBio16Intro').textContent=base16.intro||'등록된 내용 없음';
+
+  $('adminBio30Headline').value='';
+  $('adminBio30Education').value='';
+  $('adminBio30Intro').value='';
+  adminBio30PhotoData='';
+  renderPhotoPreview('adminBio30PhotoPreview','','서른의 나 작가 사진');
+
+  const local30=readLocalBio30(name);
+  let remote30=null;
+  try{
+    const {data,error}=await db.rpc('dd2_v1_admin_bio_get',{p_author_name:name});
+    if(!error && data){
+      const parsed=parseBio30Payload(data.intro||data.education||data.headline);
+      if(parsed.headline||parsed.education||parsed.intro||parsed.photo){
+        remote30=parsed;
+      }
+    }
+  }catch(e){console.error(e)}
+
+  const chosen=remote30 || (local30 && (local30.headline||local30.education||local30.intro||local30.photo) ? local30 : null);
+  if(chosen){
+    $('adminBio30Headline').value=chosen.headline||'';
+    $('adminBio30Education').value=chosen.education||'';
+    $('adminBio30Intro').value=chosen.intro||'';
+    adminBio30PhotoData=chosen.photo||'';
+    renderPhotoPreview('adminBio30PhotoPreview',adminBio30PhotoData,'서른의 나 작가 사진');
+  }
+  $('adminBioModal').classList.add('open');
+}
+
+async function saveAdminBioModal(){
+  if(!adminUser||!adminEditingAuthor){toast('관리자 인증이 필요합니다.');return}
+  const name=adminEditingAuthor;
+  const headline=$('adminBio30Headline').value.trim();
+  const education=$('adminBio30Education').value.trim();
+  const intro=$('adminBio30Intro').value.trim();
+  const record={headline,education,intro,photo:adminBio30PhotoData,updated_at:new Date().toISOString()};
+  writeLocalBio30(name,record);
+
+  const base16=INITIAL_16_BIOS[name]||{headline:'',education:'',intro:''};
+  try{
+    const {error}=await db.rpc('dd2_v1_admin_bio_save',{
+      p_author_name:name,
+      p_headline:base16.headline||'',
+      p_education:base16.education||'',
+      p_intro:serializeBio30Payload(record)
+    });
+    if(error){console.error(error)}
+  }catch(e){console.error(e)}
+
+  toast(name+' 작가의 약력을 저장했습니다.');
+  closeAdminBioModal();
+}
+
+async function deleteAdminBio30Modal(){
+  if(!adminUser||!adminEditingAuthor){toast('관리자 인증이 필요합니다.');return}
+  const name=adminEditingAuthor;
+  if(!confirm(name+' 작가의 ‘서른의 나’ 약력과 사진을 삭제할까요?'))return;
+  writeLocalBio30(name,null);
+  $('adminBio30Headline').value='';
+  $('adminBio30Education').value='';
+  $('adminBio30Intro').value='';
+  clearAdminBio30Photo();
+
+  const base16=INITIAL_16_BIOS[name]||{headline:'',education:'',intro:''};
+  try{
+    await db.rpc('dd2_v1_admin_bio_save',{
+      p_author_name:name,
+      p_headline:base16.headline||'',
+      p_education:base16.education||'',
+      p_intro:''
+    });
+  }catch(e){console.error(e)}
+
+  toast(name+' 작가의 ‘서른의 나’ 약력을 삭제했습니다.');
+}
+
+function toggleBoardAdmin(){if(!adminUser){toast('먼저 관리자 모드에서 로그인해 주세요.');return}const active=$('boardAdminNote').hidden;$('boardAdminNote').hidden=!active;$('boardPinField').hidden=active;$('boardAuthor').disabled=active;$('boardAdminToggle').textContent=active?'일반 저자 모드로 전환':'관리자 모드로 참여';if(active){$('boardAuthor').value='';toast('권순부선생님 관리자 권한으로 참여합니다.')} }
+function format(cmd,value=null){$('essayEditor').focus();document.execCommand(cmd,false,value)}
+function handleFiles(files){[...files].forEach(file=>{if(file.size>2*1024*1024){toast(file.name+' 파일이 2MB를 초과합니다.');return}const reader=new FileReader();reader.onload=()=>{const total=attachments.reduce((s,a)=>s+(a.data?.length||0),0)+(reader.result?.length||0);if(total>8*1024*1024){toast('첨부 파일 전체 용량은 8MB까지 가능합니다.');return}attachments.push({name:file.name,type:file.type||'application/octet-stream',data:reader.result});renderAttachments()};reader.readAsDataURL(file)});$('fileUpload').value=''}
+function renderAttachments(){$('attachmentList').innerHTML=attachments.map((a,i)=>`<div class="attach">${a.type.startsWith('image/')?`<img src="${a.data}" alt="">`:'<span>📎</span>'}<span style="overflow-wrap:anywhere">${escapeHtml(a.name)}</span><a href="${a.data}" download="${escapeAttr(a.name)}">열기/저장</a><button class="btn btn-line" style="padding:5px 9px" onclick="removeAttachment(${i})">삭제</button></div>`).join('')||'<span class="muted">첨부된 파일이 없습니다.</span>'}
+function removeAttachment(i){attachments.splice(i,1);renderAttachments()}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function escapeAttr(s){return escapeHtml(s).replace(/`/g,'&#96;')}
+async function saveMyWork(){if(!currentAuthor||!currentPin)return;const payload={p_author_name:currentAuthor,p_pin:currentPin,p_essay_title:$('essayTitle').value,p_doodle_quote:$('doodleQuote').value,p_youth_memory:$('youthMemory').value,p_essay_body_html:$('essayEditor').innerHTML,p_editor_note:$('editorNote').value,p_attachments:attachments};
+ const {error}=await db.rpc('dd2_v1_author_save',payload);if(error){toast('원고 저장에 실패했습니다.');console.error(error);return}$('saveStatus').textContent='저장 완료 · '+new Date().toLocaleTimeString('ko-KR');toast('원고가 안전하게 저장되었습니다.')}
+function downloadMyWork(){const html=`<!doctype html><meta charset="utf-8"><h1>${escapeHtml($('essayTitle').value||currentAuthor)}</h1><p><b>저자</b> ${escapeHtml(currentAuthor||'')}</p><h2>열여섯 살의 낙서</h2><p>${escapeHtml($('doodleQuote').value).replace(/\n/g,'<br>')}</p><h2>그 시절의 기억</h2><p>${escapeHtml($('youthMemory').value).replace(/\n/g,'<br>')}</p><h2>오늘의 이야기</h2>${$('essayEditor').innerHTML}`;const blob=new Blob([html],{type:'text/html;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(currentAuthor||'원고')+'_드림낙서2.html';a.click();URL.revokeObjectURL(a.href)}
+function htmlToPlain(html){const box=document.createElement('div');box.innerHTML=html||'';return (box.innerText||box.textContent||'').trim()}
+function currentWorkText(){return `《드림낙서 2》\n${$('essayTitle').value||currentAuthor+'의 이야기'}\n저자: ${currentAuthor||''}\n\n[열여섯 살의 낙서]\n${$('doodleQuote').value}\n\n[그 시절의 기억]\n${$('youthMemory').value}\n\n[오늘의 이야기]\n${htmlToPlain($('essayEditor').innerHTML)}\n\n[편집자 메모]\n${$('editorNote').value}`}
+function downloadMyWorkTxt(){if(!currentAuthor){toast('먼저 본인 작업실에 입장해 주세요.');return}const blob=new Blob(['\ufeff'+currentWorkText()],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=currentAuthor+'_드림낙서2_원고.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function printMyWork(){if(!currentAuthor){toast('먼저 본인 작업실에 입장해 주세요.');return}const w=window.open('','_blank');if(!w){toast('팝업을 허용한 뒤 다시 눌러 주세요.');return}const content=`<h1>${escapeHtml($('essayTitle').value||currentAuthor+'의 이야기')}</h1><p>저자: ${escapeHtml(currentAuthor)}</p><h2>열여섯 살의 낙서</h2><p>${escapeHtml($('doodleQuote').value).replace(/\n/g,'<br>')}</p><h2>그 시절의 기억</h2><p>${escapeHtml($('youthMemory').value).replace(/\n/g,'<br>')}</p><h2>오늘의 이야기</h2><div>${window.DOMPurify?DOMPurify.sanitize($('essayEditor').innerHTML):escapeHtml(htmlToPlain($('essayEditor').innerHTML))}</div><h2>편집자 메모</h2><p>${escapeHtml($('editorNote').value).replace(/\n/g,'<br>')}</p>`;w.document.write(`<!doctype html><html lang="ko"><meta charset="utf-8"><title>원고 인쇄</title><style>body{font-family:serif;line-height:1.9;max-width:760px;margin:40px auto;padding:0 24px;color:#222}h1,h2{font-family:serif}h1{font-size:28px}h2{margin-top:32px;border-bottom:1px solid #ddd;padding-bottom:8px}img{max-width:100%}@media print{body{margin:0 auto}}</style><body>${content}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close()}
+async function loadPreview(){const {data,error}=await db.rpc('dd2_v1_preview_get');if(error){$('previewToc').innerHTML='<p class="muted">미리보기를 불러오지 못했습니다.</p>';console.error(error);return}const chapters=data?.chapters||[];$('previewDate').textContent=data?.published_at?'최근 저장 '+new Date(data.published_at).toLocaleString('ko-KR'):'저장된 미리보기 없음';$('previewToc').innerHTML=AUTHORS.map((name,i)=>`<button class="toc-link" onclick="document.getElementById('preview-ch-${i}').scrollIntoView({behavior:'smooth'})"><span>${i+1}. ${escapeHtml(name)}</span><span class="toc-status">${chapters.find(c=>c.author_name===name&&((c.essay_body_html||'').trim()||(c.essay_title||'').trim()))?'원고 있음':'작성 중'}</span></button>`).join('');$('previewChapters').innerHTML=AUTHORS.map((name,i)=>{const c=chapters.find(x=>x.author_name===name)||{};const has=(c.essay_body_html||'').trim()||(c.essay_title||'').trim()||(c.doodle_quote||'').trim()||(c.youth_memory||'').trim();const body=window.DOMPurify?DOMPurify.sanitize(c.essay_body_html||''):escapeHtml(htmlToPlain(c.essay_body_html||''));return `<article class="preview-chapter" id="preview-ch-${i}"><div class="chapter-kicker">제${i+1}장 · ${escapeHtml(name)}</div><h2>${escapeHtml(c.essay_title||name+'의 드림낙서 이야기')}</h2>${c.doodle_quote?`<p class="chapter-quote">${escapeHtml(c.doodle_quote)}</p>`:''}${c.youth_memory?`<p class="chapter-memory">${escapeHtml(c.youth_memory)}</p>`:''}<div class="chapter-body">${has?body:'<p class="chapter-empty">아직 집필된 원고가 없습니다. [원고 집필실]에서 '+escapeHtml(name)+' 챕터를 작성해 주세요.</p>'}</div></article>`}).join('')}
+async function adminPublishPreview(){if(!adminUser)return; if(!confirm('현재 저장된 17명의 원고를 미리보기 책자로 저장할까요?'))return;const {error}=await db.rpc('dd2_v1_admin_publish_preview');if(error){toast('미리보기 저장에 실패했습니다.');console.error(error)}else{toast('미리보기를 저장했습니다.');loadPreview()}}
+let boardPostsData=[],boardFilter='전체';
+const BOARD_CATEGORIES=['응원·공감','가편집 의견','16세 낙서 소환','출판·표지 아이디어'];
+function populateBoardAuthors(){if($('boardAuthor').options.length)return;$('boardAuthor').innerHTML='<option value="">작성자 선택</option>'+AUTHORS.map(n=>`<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join('')}
+function setBoardFilter(category){boardFilter=category;document.querySelectorAll('#boardFilters button').forEach(b=>b.classList.toggle('active',b.dataset.category===category));renderBoardPosts()}
+function renderBoardPosts(){const posts=boardFilter==='전체'?boardPostsData:boardPostsData.filter(p=>(p.category||'응원·공감')===boardFilter);$('boardCount').textContent=posts.length;$('boardPosts').innerHTML=posts.length?posts.map(p=>{const comments=Array.isArray(p.comments)?p.comments:[];const category=BOARD_CATEGORIES.includes(p.category)?p.category:'응원·공감';return `<article class="board-post"><div class="board-meta"><span class="board-avatar">${escapeHtml((p.author_name||'?').slice(0,1))}</span><b>${escapeHtml(p.author_name)}</b><span class="board-category">${escapeHtml(category)}</span><span class="board-time">${p.created_at?new Date(p.created_at).toLocaleString('ko-KR'):''}</span>${adminUser?`<button class="board-admin-delete" onclick="adminDeleteBoard(${p.id})">삭제</button>`:''}</div><h3>${escapeHtml(p.title||'소통 메시지')}</h3><div class="board-post-content">${escapeHtml(p.content)}</div><div class="board-post-actions"><button class="board-like" onclick="likeBoardPost(${p.id})">♡ 공감 ${Number(p.likes_count)||0}</button><span class="muted">댓글 ${comments.length}</span></div><div class="board-comments"><b style="font-size:12px">댓글 ${comments.length}</b>${comments.map(c=>`<div class="board-comment"><b>${escapeHtml(c.author_name)}</b> · ${c.created_at?new Date(c.created_at).toLocaleString('ko-KR'):''}<br>${escapeHtml(c.content)}</div>`).join('')}<div class="comment-form">${adminUser?`<textarea id="admin-comment-text-${p.id}" maxlength="1000" placeholder="관리자 댓글을 남겨 주세요."></textarea><button class="btn btn-soft" onclick="submitAdminBoardComment(${p.id})">권순부선생님으로 댓글</button>`:''}<input id="comment-pin-${p.id}" type="password" inputmode="numeric" maxlength="12" placeholder="본인 PIN"><textarea id="comment-text-${p.id}" maxlength="1000" placeholder="댓글을 남겨 주세요."></textarea><select id="comment-author-${p.id}">${'<option value="">작성자 선택</option>'+AUTHORS.map(n=>`<option value="${escapeAttr(n)}">${escapeHtml(n)}</option>`).join('')}</select><button class="btn btn-soft" onclick="submitBoardComment(${p.id})">댓글 등록</button></div></div></article>`}).join(''):'<div class="panel muted">선택한 말머리의 게시글이 없습니다.</div>'}
+async function loadBoard(){populateBoardAuthors();const {data,error}=await db.rpc('dd2_v1_board_list');if(error){$('boardPosts').innerHTML='<div class="panel muted">게시판을 불러오지 못했습니다. 데이터베이스 추가 SQL을 확인해 주세요.</div>';console.error(error);return}boardPostsData=data||[];renderBoardPosts()}
+function toggleBoardAdmin(){if(!adminUser){toast('먼저 관리자 모드에서 로그인해 주세요.');return}const active=$('boardAdminNote').hidden;$('boardAdminNote').hidden=!active;$('boardPinField').hidden=active;$('boardAuthor').disabled=active;$('boardAdminToggle').textContent=active?'일반 저자 모드로 전환':'관리자 모드로 참여';if(active){$('boardAuthor').value='';toast('권순부선생님 관리자 권한으로 참여합니다.')}}
+async function submitBoardPost(){const isAdmin=!$('boardAdminNote').hidden;const name=$('boardAuthor').value,pin=$('boardPin').value,content=$('boardContent').value.trim(),category=$('boardCategory').value;let title=$('boardTitle').value.trim();if(!title)title=content.slice(0,36)+(content.length>36?'…':'');if((!isAdmin&&(!name||!pin))||!title||!content){toast('작성자, PIN, 메시지 내용을 확인해 주세요.');return}const rpc=isAdmin?'dd2_v1_admin_board_post_v2':'dd2_v1_board_post_v2';const args=isAdmin?{p_title:title,p_content:content,p_category:category}:{p_author_name:name,p_pin:pin,p_title:title,p_content:content,p_category:category};const {error}=await db.rpc(rpc,args);if(error){toast('게시글 등록에 실패했습니다. PIN 또는 관리자 로그인을 확인해 주세요.');console.error(error);return}$('boardTitle').value='';$('boardContent').value='';$('boardPin').value='';await loadBoard();toast('게시글을 등록했습니다.')}
+async function submitAdminBoardComment(postId){const content=$('admin-comment-text-'+postId).value.trim();if(!adminUser||!content){toast('관리자 로그인 및 댓글 내용을 확인해 주세요.');return}const {error}=await db.rpc('dd2_v1_admin_board_comment',{p_post_id:postId,p_content:content});if(error){toast('관리자 댓글 등록에 실패했습니다.');console.error(error);return}await loadBoard();toast('권순부선생님으로 댓글을 등록했습니다.')}
+async function submitBoardComment(postId){const name=$('comment-author-'+postId).value,pin=$('comment-pin-'+postId).value,content=$('comment-text-'+postId).value.trim();if(!name||!pin||!content){toast('작성자, PIN, 댓글 내용을 입력해 주세요.');return}const {error}=await db.rpc('dd2_v1_board_comment',{p_post_id:postId,p_author_name:name,p_pin:pin,p_content:content});if(error){toast('댓글 등록 실패: PIN 또는 입력 내용을 확인해 주세요.');console.error(error);return}await loadBoard();toast('댓글을 등록했습니다.')}
+async function likeBoardPost(postId){const {error}=await db.rpc('dd2_v1_board_like',{p_post_id:postId});if(error){toast('공감 반영에 실패했습니다.');console.error(error);return}await loadBoard()}
+async function openAdminGate(){showView('admin');if(adminUser)return}
+async function adminLogin(){const email=$('adminEmail').value.trim(),password=$('adminPassword').value;if(!email||!password){toast('이메일과 비밀번호를 입력해 주세요.');return}const {data,error}=await db.auth.signInWithPassword({email,password});if(error){toast('로그인에 실패했습니다.');return}if(data.user?.id!==ADMIN_UID){await db.auth.signOut();toast('관리자 권한이 없는 계정입니다.');return}adminUser=data.user;$('adminLogin').hidden=true;$('adminDashboard').hidden=false;await loadAdminData();toast('관리자 인증이 완료되었습니다.')}
+async function adminLogout(){await db.auth.signOut();adminUser=null;adminData=[];$('adminLogin').hidden=false;$('adminDashboard').hidden=true;showView('home')}
+
+async function loadAdminData(){
+  if(!adminUser)return;
+  const {data,error}=await db.rpc('dd2_v1_admin_list');
+  if(error){toast('관리자 원고 목록을 불러오지 못했습니다.');console.error(error);return}
+  adminData=(data||[]).filter(x=>AUTHORS.includes(x.author_name));
+  const complete=adminData.filter(x=>x.status==='completed').length;
+  const total=adminData.reduce((s,x)=>s+(x.essay_body_html||'').replace(/<[^>]*>/g,'').length,0);
+  $('adminKpis').innerHTML=`<div class="kpi"><span class="muted">전체 저자</span><strong>${adminData.length}명</strong></div><div class="kpi"><span class="muted">집필 완료</span><strong>${complete}편</strong></div><div class="kpi"><span class="muted">본문 글자 수</span><strong>${total.toLocaleString()}자</strong></div>`;
+  $('adminRows').innerHTML=adminData.map(x=>`<tr>
+    <td><b>${escapeHtml(x.author_name)}</b></td>
+    <td>${escapeHtml(x.essay_title||'제목 없음')}</td>
+    <td><select onchange="adminSetStatus('${escapeAttr(x.author_name)}',this.value)">
+      <option value="draft" ${x.status==='draft'?'selected':''}>작성 중</option>
+      <option value="review" ${x.status==='review'?'selected':''}>검토 요청</option>
+      <option value="completed" ${x.status==='completed'?'selected':''}>완료</option>
+    </select></td>
+    <td>${x.updated_at?new Date(x.updated_at).toLocaleString('ko-KR'):'-'}</td>
+    <td><div class="row-actions">
+      <button class="btn btn-soft" style="padding:7px 10px" onclick="adminEdit('${escapeAttr(x.author_name)}')">원고 보기·수정</button>
+      <button class="btn btn-soft" style="padding:7px 10px" onclick="openAdminBioModal('${escapeAttr(x.author_name)}')">약력 보기·수정</button>
+      <button class="btn btn-line" style="padding:7px 10px" onclick="adminResetPin('${escapeAttr(x.author_name)}')">PIN 초기화</button>
+      <button class="btn btn-line" style="padding:7px 10px" onclick="adminClear('${escapeAttr(x.author_name)}')">원고 삭제</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+async function adminDeleteBoard(id){if(!confirm('이 게시글을 삭제할까요?'))return;const {error}=await db.rpc('dd2_v1_admin_board_delete',{p_post_id:id});if(error)toast('게시글 삭제 실패');else{toast('게시글을 삭제했습니다.');loadBoard()}}
+async function adminSetStatus(name,status){const row=adminData.find(x=>x.author_name===name);if(!row)return;const {error}=await db.rpc('dd2_v1_admin_update',{p_author_name:name,p_essay_title:row.essay_title||'',p_doodle_quote:row.doodle_quote||'',p_youth_memory:row.youth_memory||'',p_essay_body_html:row.essay_body_html||'',p_editor_note:row.editor_note||'',p_attachments:row.attachments||[],p_status:status});if(error)toast('상태 변경 실패');else{toast('진행 상태를 변경했습니다.');loadAdminData()}}
+async function adminResetPin(name){if(!confirm(name+' 작가의 PIN을 초기화할까요? 초기화 후 해당 작가는 다음 방문 시 새 PIN을 직접 설정해야 합니다.'))return;const {error}=await db.rpc('dd2_v1_admin_reset_pin',{p_author_name:name});if(error){toast('PIN 초기화에 실패했습니다.');console.error(error)}else toast(name+' 작가의 PIN을 초기화했습니다. 다음 방문 시 새 PIN을 설정할 수 있습니다.')}
+async function adminClear(name){if(!confirm(name+' 저자의 원고 내용을 모두 삭제할까요? 저자 PIN은 유지됩니다.'))return;const {error}=await db.rpc('dd2_v1_admin_clear',{p_author_name:name});if(error)toast('삭제 실패');else{toast('원고 내용을 삭제했습니다.');loadAdminData()}}
+
+$('coverImage').addEventListener('load',()=>{$('bookCover').classList.add('has-cover');$('coverFallback').style.display='none'});
+$('coverImage').addEventListener('error',()=>{$('bookCover').classList.remove('has-cover');$('coverFallback').style.display='flex'});
+renderAuthors();
+</script>
+</body>
+</html>
