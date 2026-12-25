@@ -10,7 +10,7 @@ const PIN_TARGETS = {
 
 function drawAuthors(target) {
   const [title, action, result] = PIN_TARGETS[target];
-  $('authorsTitle').textContent = currentRoute() === 'authors' ? '공동저자 17인' : title;
+  $('authorsTitle').textContent = currentRoute() === 'authors' ? `공동저자 ${AUTHORS.length}인` : title;
   $('authorsDesc').textContent =
     `본인 이름을 누르고 PIN 번호로 인증하면 ${result} 처음이라면 그 자리에서 PIN을 정합니다.`;
   $('names').innerHTML = AUTHORS.map(name => {

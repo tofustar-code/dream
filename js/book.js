@@ -13,7 +13,8 @@ const PAGE_SIZES = {
 
 async function collectBook({ onlyCompleted, withBios }) {
   const works = (await api('getPreview', { token: admin }))
-    .filter(work => hasChapter(work) && (!onlyCompleted || work.status === 'completed'));
+    .filter(work => hasChapter(work) && (!onlyCompleted || work.status === 'completed'))
+    .sort(byAuthorOrder);
   if (!works.length) {
     throw userError(onlyCompleted ? '진행 상태가 ‘완료’인 원고가 없습니다.' : '아직 저장된 원고가 없습니다.');
   }
@@ -28,7 +29,7 @@ async function collectBook({ onlyCompleted, withBios }) {
       }
     };
     await Promise.all([1, 2, 3, 4].map(loadNext));
-    bios.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+    bios.sort(byAuthorOrder);
   }
   return { works, bios };
 }

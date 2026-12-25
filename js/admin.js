@@ -62,7 +62,7 @@ $('adminLogin').addEventListener('submit', async event => {
 async function loadAdmin() {
   try {
     const { inviteCode, works } = await api('adminList', { token: admin });
-    rows = works;
+    rows = works.sort(byAuthorOrder);
     $('adminInvite').textContent = inviteCode;
     drawAdmin();
   } catch (error) {

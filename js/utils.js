@@ -6,6 +6,9 @@ let admin = null;  // 관리자 로그인 토큰
 // 게시판과 미리보기를 읽을 때 쓰는 인증 정보
 const viewerAuth = () => (admin ? { token: admin } : { name: me.name, pin: me.pin });
 
+// 시트에 적힌 순서와 관계없이 저자 명단 순서로 정렬할 때 씁니다.
+const byAuthorOrder = (a, b) => AUTHORS.indexOf(a.name) - AUTHORS.indexOf(b.name);
+
 // data-act="이름" 버튼이 실행할 함수 모음. 각 파일이 자기 동작을 등록합니다.
 const ACTIONS = {};
 
