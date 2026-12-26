@@ -12,9 +12,17 @@ function goTo(route) {
   else location.hash = route;
 }
 
+// 원고용 글꼴은 용량이 커서 원고를 읽거나 쓰는 화면에서만 받습니다.
+const BOOK_FONT = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap';
+
+function loadBookFont() {
+  if ($('bookFont')) return;
+  document.head.append(Object.assign(document.createElement('link'), { id: 'bookFont', rel: 'stylesheet', href: BOOK_FONT }));
+}
+
 function showView() {
   const route = currentRoute();
-  const needsPin = (route === 'studio' || route === 'bio') && !me;
+  const needsPin = !me && (['studio', 'bio'].includes(route) || (['preview', 'board'].includes(route) && !admin));
   const view = needsPin ? 'authors' : route; // 인증 전에는 명단부터 보여 줍니다.
 
   for (const name of VIEWS) $(`v-${name}`).hidden = name !== view;
@@ -24,7 +32,10 @@ function showView() {
   });
   scrollTo(0, 0);
 
-  if (view === 'authors') drawAuthors(needsPin ? route : 'studio');
+  if (['studio', 'preview', 'admin'].includes(view)) loadBookFont();
+  if (view === 'authors') {
+    drawAuthors(needsPin ? route : 'studio');
+  }
   if (view === 'bio') openMyBio();
   if (view === 'preview') loadPreview();
   if (view === 'board') {
@@ -55,6 +66,24 @@ document.addEventListener('click', async event => {
 
 addEventListener('hashchange', showView);
 
+// 화면을 오래 두었다가 돌아오면 새 내용을 받습니다.
+let leftAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    leftAt = Date.now();
+    return;
+  }
+  if (!leftAt || Date.now() - leftAt < 10 * 60 * 1000 || document.querySelector('dialog[open]')) return;
+  leftAt = 0;
+  loadSite(true).catch(console.error);
+  if (!$('v-board').hidden) loadBoard();
+  if (!$('v-preview').hidden) loadPreview();
+  if (!$('v-admin').hidden && admin) loadAdmin();
+});
+
 admin = sessionStorage.getItem(ADMIN_KEY);
 boardAsAdmin = Boolean(admin);
+const savedSite = storage.get(SITE_KEY);
+if (savedSite?.authors) applySite(savedSite); // 지난번에 받은 것을 먼저 보여 줍니다.
 showView();
+loadSite().catch(console.error);

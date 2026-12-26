@@ -1,6 +1,10 @@
 /* 출판 원고 만들기 (관리자). 필요할 때만 불러옵니다. Word 문서를 외부 라이브러리 없이 직접 만듭니다. */
 
-const BOOK = { title: '드림낙서 2', subtitle: '서른, 열여섯 나를 만나다', publisher: '드림출판사' };
+const BOOK = {
+  get title() { return bookInfo('bookTitle'); },
+  get subtitle() { return bookInfo('bookSubtitle'); },
+  get publisher() { return bookInfo('publisher'); },
+};
 
 // 판형: 가로, 세로, 위·오른쪽·아래·왼쪽 여백 (mm). 값을 바꾸면 style.css의 @page도 같이 바꿔 주세요.
 const PAGE_SIZES = {

@@ -8,7 +8,11 @@ function changeActiveRequests(amount) {
   document.body.classList.toggle('busy', activeRequests > 0);
 }
 
-async function sendRequest(body) {
+// 내용을 바꾸지 않는 요청은 연결이 바로 끊기면 한 번 더 보냅니다.
+const READ_ACTIONS = new Set(['getBio', 'getFile', 'getPreview', 'getWork', 'listPosts', 'site']);
+
+async function sendRequest(body, again = false) {
+  const began = Date.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
   try {
@@ -16,6 +20,10 @@ async function sendRequest(body) {
     const response = await fetch(API_URL, { method: 'POST', body, signal: controller.signal });
     return await response.json();
   } catch (error) {
+    if (again && Date.now() - began < 15000) {
+      await new Promise(done => setTimeout(done, 1200));
+      return sendRequest(body);
+    }
     console.error(error);
     throw userError('서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.');
   } finally {
@@ -25,10 +33,9 @@ async function sendRequest(body) {
 
 async function api(action, params = {}) {
   if (!API_URL) throw userError('서버 주소가 아직 없습니다. js/config.js의 API_URL을 입력해 주세요.');
-  if (!window.DOMPurify) throw userError('화면 도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');
   changeActiveRequests(1);
   try {
-    const result = await sendRequest(JSON.stringify({ action, ...params }));
+    const result = await sendRequest(JSON.stringify({ action, ...params }), READ_ACTIONS.has(action));
     if (result.ok) return result.data;
     if (result.code === 'ADMIN') leaveAdmin(); // 관리자 로그인 만료
     throw Object.assign(userError(result.message), { code: result.code });

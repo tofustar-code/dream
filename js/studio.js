@@ -40,9 +40,9 @@ document.querySelectorAll('.tools').forEach(toolbar => {
 document.querySelectorAll('.editor').forEach(editor => {
   editor.addEventListener('paste', event => {
     const html = event.clipboardData?.getData('text/html');
-    if (!html || !window.DOMPurify) return;
+    if (!html) return;
     event.preventDefault();
-    document.execCommand('insertHTML', false, cleanPastedHtml(html));
+    document.execCommand('insertHTML', false, cleanHtml(html, { images: false }));
   });
   editor.addEventListener('input', () => {
     // 내용을 모두 지우면 안내 문구가 다시 보이도록 비웁니다.
@@ -99,9 +99,16 @@ function fillStudio(work) {
   drawFiles();
   savedSnapshot = takeSnapshot();
   updateCount();
+  showStatus(work.status);
   const hasWork = work.title || htmlToText(work.body);
   setSaveState(hasWork ? `마지막 저장 ${formatDate(savedAt)}` : '아직 저장한 원고가 없습니다');
   offerDraft();
+}
+
+// 관리자가 보는 진행 상태를 작가에게도 보여 줍니다.
+function showStatus(status) {
+  $('sStatus').textContent = STATUS_LABELS[status] || '';
+  $('sReview').hidden = status !== 'draft';
 }
 
 function offerDraft() {
@@ -151,6 +158,9 @@ function leaveStudio() {
   writeWork({});
   drawFiles();
   clearBio($('bioBox'));
+  $('print').innerHTML = '';
+  clearPreview();
+  if (!admin) clearBoard();
 }
 
 $('studioForm').addEventListener('input', onWorkChanged);
@@ -259,7 +269,12 @@ Object.assign(ACTIONS, {
     onWorkChanged();
   },
 
-  async saveWork() {
+  requestReview() {
+    if (!$('sTitle').value.trim() && !htmlToText($('sBody').innerHTML)) return toast('원고를 쓴 뒤에 검토를 요청해 주세요.');
+    if (confirm('지금 원고를 저장하고 검토를 요청할까요? 요청한 뒤에도 계속 고칠 수 있습니다.')) return ACTIONS.saveWork(null, true);
+  },
+
+  async saveWork(button, review = false) {
     const work = readWork();
     const snapshot = takeSnapshot();
     const sentFiles = [...files];
@@ -271,7 +286,7 @@ Object.assign(ACTIONS, {
     setSaveState('저장하는 중입니다');
     try {
       const saved = await saveWithConflictCheck('saveWork', {
-        name, pin, baseUpdatedAt: savedAt, work: { ...work, body: cleanHtml(work.body), files: sentFiles },
+        name, pin, review, baseUpdatedAt: savedAt, work: { ...work, body: cleanHtml(work.body), files: sentFiles },
       });
       if (me?.name !== name) return;
       if (!saved) {
@@ -283,12 +298,13 @@ Object.assign(ACTIONS, {
         Object.assign(file, saved.files[index]);
       });
       drawFiles();
+      if (saved.status) showStatus(saved.status);
       savedAt = saved.updatedAt;
       savedSnapshot = snapshot;
       if (!draft) storage.remove(draftKey());
       if (isWorkDirty()) onWorkChanged(); // 저장하는 사이에 더 쓴 글이 있음
       else setSaveState(`저장됨 · ${formatDate(savedAt)}`, 'ok');
-      toast('원고를 저장했습니다.');
+      toast(review ? '원고를 저장하고 검토를 요청했습니다.' : '원고를 저장했습니다.');
     } catch (error) {
       if (me?.name === name) setSaveState('저장하지 못했습니다', 'dirty');
       showError(error, '원고를 저장하지 못했습니다. 쓴 글은 그대로 있으니 다시 시도해 주세요.');
@@ -307,6 +323,7 @@ Object.assign(ACTIONS, {
   },
 
   printWork() {
+    $('print').className = '';
     $('print').innerHTML = workAsHtml();
     window.print();
   },

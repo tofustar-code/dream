@@ -15,8 +15,8 @@ const writerName = () => (isAdminWriter() ? ADMIN_NAME : me?.name || '');
 function drawWriter() {
   $('bWriter').innerHTML = `
     <option value="">이름을 선택해 인증하세요</option>
-    ${AUTHORS.map(name => `<option>${name}</option>`).join('')}
-    <option value="${ADMIN_NAME}">${ADMIN_NAME} (관리자)</option>`;
+    ${AUTHORS.map(name => `<option>${escapeHtml(name)}</option>`).join('')}
+    <option value="${escapeHtml(ADMIN_NAME)}">${escapeHtml(ADMIN_NAME)} (관리자)</option>`;
   $('bWriter').value = writerName();
   $('bWriterNote').textContent = writerName()
     ? `${writerName()} 이름으로 글과 댓글을 남깁니다.`
@@ -46,13 +46,24 @@ function requireWriter() {
 
 /* ── 글 목록 ── */
 
+function clearBoard() {
+  posts = [];
+  openCommentId = null;
+  $('bPosts').innerHTML = '';
+}
+
 async function loadBoard() {
+  const viewer = admin || me.name;
+  const isStale = () => viewer !== (admin || me?.name);
   if (!$('bPosts').innerHTML) $('bPosts').innerHTML = '<p class="note">게시글을 불러오는 중입니다.</p>';
   try {
-    posts = await api('listPosts');
+    const loaded = await api('listPosts', viewerAuth());
+    if (isStale()) return;
+    posts = loaded;
     drawPosts();
   } catch (error) {
     console.error(error);
+    if (isStale()) return;
     $('bPosts').innerHTML = `
       <div class="note warn row between">
         <span>게시판을 불러오지 못했습니다.</span>
@@ -108,7 +119,8 @@ function drawPosts() {
   const typing = $('commentText')?.value || ''; // 다시 그려도 쓰던 댓글을 유지
 
   $('bChips').innerHTML = [ALL, ...CATEGORIES]
-    .map(name => `<button data-act="filterPosts" data-category="${name}" aria-pressed="${name === category}">${name}</button>`)
+    .map(name => [escapeHtml(name), name])
+    .map(([label, name]) => `<button data-act="filterPosts" data-category="${label}" aria-pressed="${name === category}">${label}</button>`)
     .join('');
   $('bCount').textContent = `${category === ALL ? '전체 소통 기록' : category} (${visible.length}건)`;
   $('bPosts').innerHTML =
@@ -118,7 +130,14 @@ function drawPosts() {
 
 /* ── 글쓰기 ── */
 
-$('bCategory').innerHTML = CATEGORIES.map(name => `<option>${name}</option>`).join('');
+function drawCategories() {
+  const chosen = $('bCategory').value;
+  $('bCategory').innerHTML = CATEGORIES.map(name => `<option>${escapeHtml(name)}</option>`).join('');
+  if (CATEGORIES.includes(chosen)) $('bCategory').value = chosen;
+  if (category !== ALL && !CATEGORIES.includes(category)) category = ALL;
+  if (posts.length) drawPosts();
+}
+drawCategories();
 
 function autoTitle(text) {
   const line = text.replace(/\s+/g, ' ');
@@ -165,7 +184,7 @@ Object.assign(ACTIONS, {
   async likePost(button) {
     const id = Number(button.dataset.id);
     try {
-      const likes = await api('likePost', { postId: id });
+      const likes = await api('likePost', { ...viewerAuth(), postId: id });
       storage.set('dd2_liked', [...(storage.get('dd2_liked') || []), id]);
       const post = posts.find(item => item.id === id);
       if (post) post.likes = likes;

@@ -10,8 +10,8 @@ const hasBio = bio => Boolean(bio && (bio.photo || BIO_FIELDS.some(([key]) => bi
 
 /* ── 화면 ── */
 
-const bioPhoto = (photo, name) =>
-  `<div class="photo">${photo ? `<img src="${photo}" alt="${escapeHtml(name)} 작가 사진">` : '사진 없음'}</div>`;
+const bioPhoto = (photo, name, failed) =>
+  `<div class="photo">${photo ? `<img src="${photo}" alt="${escapeHtml(name)} 작가 사진">` : failed ? '사진을 불러오지 못했습니다. 글을 저장해도 사진은 그대로 남습니다.' : '사진 없음'}</div>`;
 
 function bioList(bio, emptyText) {
   const items = BIO_FIELDS
@@ -21,8 +21,8 @@ function bioList(bio, emptyText) {
   return `<dl>${items || `<dd>${emptyText}</dd>`}</dl>`;
 }
 
-const bioViewHtml = (bio, photo, name) => `
-  ${bioPhoto(photo, name)}
+const bioViewHtml = (bio, photo, name, failed) => `
+  ${bioPhoto(photo, name, failed)}
   ${bioList(bio, '글은 아직 없습니다.')}
   ${bio.updatedAt ? `<p class="small f">마지막 저장 ${formatDate(bio.updatedAt)}</p>` : ''}
   <div class="row">
@@ -30,12 +30,12 @@ const bioViewHtml = (bio, photo, name) => `
     <button class="btn" data-bio="delete">삭제</button>
   </div>`;
 
-const bioFormHtml = (bio, photo, name, prefix, canCancel) => `
-  ${bioPhoto(photo, name)}
+const bioFormHtml = (bio, photo, name, prefix, canCancel, failed) => `
+  ${bioPhoto(photo, name, failed)}
   <div class="f">
     <label for="${prefix}File">작가 사진</label>
     <input type="file" id="${prefix}File" accept="image/*">
-    ${photo ? '<button type="button" class="btn quiet" data-bio="removePhoto">사진 빼기</button>' : ''}
+    ${photo || failed ? '<button type="button" class="btn quiet" data-bio="removePhoto">사진 빼기</button>' : ''}
   </div>
   <div class="f">
     <label for="${prefix}headline">한 줄 소개</label>
@@ -57,6 +57,7 @@ const bioFormHtml = (bio, photo, name, prefix, canCancel) => `
 function clearBio(box) {
   box.token = null; // 진행 중이던 불러오기 결과를 무시하게 합니다.
   box.dirty = false;
+  box.owner = null;
   box.onclick = null;
   box.innerHTML = '';
 }
@@ -79,7 +80,10 @@ async function openBio(box, { name, prefix, auth }) {
   }
   if (isStale()) return;
 
-  const { bio16 } = loaded;
+  const { bio16, keepsPhoto, photoFailed } = loaded;
+  box.owner = name;
+  let photoReplaced = false;
+  let photoChanged = false; // 사진을 바꾸거나 뺐을 때만 서버에 사진을 보냅니다.
   let saved = loaded.bio30; // 서버에 저장된 내용
   let bio = saved;          // 화면에서 편집 중인 내용
   let photo = safeDataUrl(bio.photo);
@@ -89,13 +93,15 @@ async function openBio(box, { name, prefix, auth }) {
   const setDisabled = value =>
     box.querySelectorAll('button, input, textarea').forEach(el => { el.disabled = value; });
 
+  const failed = () => photoFailed && !photoChanged && !photoReplaced;
+
   function draw() {
     box.innerHTML = `
       <div class="bio">
         <section class="then"><h2>열여섯의 나</h2>${bioList(bio16, '등록된 내용이 없습니다.')}</section>
         <section class="now"><h2>서른의 나</h2>${editing
-          ? bioFormHtml(bio, photo, name, prefix, hasBio(saved))
-          : bioViewHtml(bio, photo, name)}</section>
+          ? bioFormHtml(bio, photo, name, prefix, hasBio(saved), failed())
+          : bioViewHtml(bio, photo, name, failed())}</section>
       </div>`;
     if (!editing) return;
     $(`${prefix}File`).onchange = pickPhoto;
@@ -105,6 +111,7 @@ async function openBio(box, { name, prefix, auth }) {
   function changePhoto(newPhoto) {
     bio = { ...bio, ...readForm() };
     photo = newPhoto;
+    photoChanged = true;
     box.dirty = true;
     draw();
   }
@@ -123,6 +130,7 @@ async function openBio(box, { name, prefix, auth }) {
   function setEditing(value) {
     bio = saved;
     photo = safeDataUrl(saved.photo);
+    photoChanged = false;
     editing = value;
     box.dirty = false;
     draw();
@@ -132,8 +140,11 @@ async function openBio(box, { name, prefix, auth }) {
   async function store(next) {
     setDisabled(true);
     try {
-      const { updatedAt } = await api('saveBio', { ...auth, name, bio: next });
+      const { photo: sent, ...texts } = next || {};
+      const bioToSend = next && (photoChanged || !keepsPhoto ? next : texts);
+      const { updatedAt } = await api('saveBio', { ...auth, name, bio: bioToSend });
       if (isStale()) return;
+      if (photoChanged || !next) photoReplaced = true;
       saved = next ? { ...next, updatedAt } : {};
       setEditing(!next);
       toast(next ? '약력을 저장했습니다.' : '약력을 삭제했습니다.');
@@ -150,7 +161,7 @@ async function openBio(box, { name, prefix, auth }) {
     save() {
       const next = { photo };
       for (const [key, value] of Object.entries(readForm())) next[key] = value.trim();
-      if (hasBio(next)) return store(next);
+      if (hasBio(next) || failed()) return store(next);
       toast('저장할 내용을 입력해 주세요.');
     },
     delete() {
@@ -168,6 +179,6 @@ async function openBio(box, { name, prefix, auth }) {
 
 function openMyBio() {
   $('bioTitle').textContent = `${me.name} 작가 약력`;
-  if ($('bioBox').dirty) return; // 쓰던 내용을 유지합니다.
+  if ($('bioBox').dirty || $('bioBox').owner === me.name) return; // 이미 받았거나 쓰던 내용을 유지합니다.
   openBio($('bioBox'), { name: me.name, prefix: 'my', auth: { pin: me.pin } });
 }

@@ -3,26 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- 이 페이지가 연결할 수 있는 곳을 구글 서버와 구글 글꼴로만 제한합니다. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <!-- 저자 실명이 검색 결과에 나오지 않게 합니다. 검색을 허용하려면 아래 한 줄을 지우세요. -->
+  <meta name="robots" content="noindex">
   <title>드림낙서 2</title>
-  <meta name="description" content="열여섯 살의 낙서를 서른의 시선으로 다시 쓰는 17인 공동 집필 프로젝트">
+  <meta name="description" content="열여섯 살의 낙서를 서른의 시선으로 다시 쓰는 공동 집필 프로젝트">
   <meta name="theme-color" content="#86b4ef">
   <meta property="og:title" content="드림낙서 2">
-  <meta property="og:description" content="서른, 열여섯 나를 만나다. 17인 공동 집필 프로젝트">
+  <meta property="og:description" content="서른, 열여섯 나를 만나다. 공동 집필 프로젝트">
   <meta property="og:image" content="https://tofustar-code.github.io/dream/images/dream-doodle-2.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2386b4ef'/%3E%3Cpath d='M5 16 27 6l-7 20-5-8zM15 18 27 6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script defer src="js/inapp.js"></script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Pen+Script&display=swap">
+  <!-- 손글씨 글꼴은 제목과 저자 이름에 쓰는 글자만 받습니다. 새 이름의 글자는 js/site.js가 저절로 더합니다. -->
+  <link rel="stylesheet" id="penFont" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&amp;display=swap&amp;text=%26%2C0123456789%EA%B0%80%EA%B2%8C%EA%B3%A0%EA%B3%B5%EA%B4%80%EA%B6%8C%EA%B7%B8%EA%B8%80%EA%B8%B0%EA%B9%80%EB%82%98%EB%82%99%EB%82%B4%EB%85%B8%EB%8A%94%EB%8A%98%EB%8B%88%EB%8B%A4%EB%8F%84%EB%8F%99%EB%93%9C%EB%95%8C%EB%A0%A4%EB%A0%A5%EB%A5%B8%EB%A6%AC%EB%A6%BC%EB%AA%85%EB%AC%B8%EB%AF%B8%EB%B0%9B%EB%B3%B4%EB%B6%80%EB%B9%84%EB%B9%88%EC%84%9C%EC%84%AF%EC%86%8C%EC%88%98%EC%88%9C%EC%8A%B5%EC%8B%9C%EC%8B%A0%EC%8B%A4%EC%93%B0%EC%95%84%EC%95%BC%EC%95%BD%EC%97%85%EC%97%86%EC%97%90%EC%97%AC%EC%97%B0%EC%97%B4%EC%98%81%EC%98%88%EC%98%A4%EC%99%95%EC%9A%B0%EC%9B%90%EC%9D%80%EC%9D%98%EC%9D%B4%EC%9D%B8%EC%9E%90%EC%9E%91%EC%9E%A5%EC%A0%80%EC%A0%95%EC%A3%BC%EC%A6%9D%EC%A7%80%EC%A7%81%EC%A7%84%EC%A7%91%EC%B5%9C%EC%B6%9C%ED%86%B5%ED%8A%B8%ED%8C%90%ED%8E%B8%ED%95%84%ED%95%9C%ED%99%A9%ED%9A%A8%ED%9D%AC">
   <link rel="stylesheet" href="css/style.css">
-
-  <!-- 외부 라이브러리 -->
-  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
 
   <!-- 아래 순서대로 불러와야 합니다. -->
   <script defer src="js/config.js"></script>
   <script defer src="js/utils.js"></script>
   <script defer src="js/api.js"></script>
+  <script defer src="js/site.js"></script>
   <script defer src="js/authors.js"></script>
   <script defer src="js/studio.js"></script>
   <script defer src="js/bio.js"></script>
@@ -65,14 +71,14 @@
      </svg>
     <div class="wrap hero">
       <div>
-        <h1>그때의 나에게,<br>오늘의 내가 쓰는 이야기</h1>
-        <p>열여섯 살의 낙서 속에 남아 있던 꿈을 꺼내어, 서른 살의 시선으로 다시 기록합니다. 서로 다른 열일곱 편의 이야기가 한 권의 책으로 이어집니다.</p>
+        <h1 id="homeTitle">그때의 나에게,<br>오늘의 내가 쓰는 이야기</h1>
+        <p id="homeIntro">열여섯 살의 낙서 속에 남아 있던 꿈을 꺼내어, 서른 살의 시선으로 다시 기록합니다. 서로 다른 열여덟 편의 이야기가 한 권의 책으로 이어집니다.</p>
         <div class="row">
           <a class="btn main" href="#authors">내 원고 쓰러 가기</a>
-          <a class="btn" href="#preview">미리보기 읽기</a>
+          <a class="btn" href="#preview">내 글 미리보기</a>
         </div>
       </div>
-      <img class="cover" src="images/dream-doodle-2.jpg" width="800" height="1200" fetchpriority="high" alt="드림낙서 2 책 표지. 노을 지는 도시를 바라보는 일곱 사람의 뒷모습">
+      <img class="cover" src="images/cover.webp" srcset="images/cover-small.webp 400w, images/cover.webp 740w" sizes="(max-width: 760px) min(58vw, 260px), 370px" width="740" height="1110" fetchpriority="high" alt="드림낙서 2 책 표지. 노을 지는 도시를 바라보는 일곱 사람의 뒷모습">
     </div>
   </section>
 
@@ -80,7 +86,7 @@
   <section id="v-authors" class="view" hidden>
     <div class="head">
       <div class="wrap">
-        <h1 id="authorsTitle">공동저자 17인</h1>
+        <h1 id="authorsTitle">공동저자</h1>
         <p id="authorsDesc"></p>
       </div>
     </div>
@@ -102,6 +108,7 @@
     </div>
     <div class="body">
       <div class="wrap">
+        <div id="closedNote" class="note warn f" hidden>원고 접수를 마쳤습니다. 읽고 내려받을 수는 있지만 저장할 수 없습니다. 고칠 내용은 <span class="admin-name">권순부선생님</span>께 알려 주세요.</div>
         <div id="draftNote" class="note warn row between f" hidden>
           <span id="draftText"></span>
           <span class="row">
@@ -111,6 +118,7 @@
         </div>
         <div class="studio" id="studioForm">
           <div>
+            <p class="small f">저장한 원고는 본인과 관리자만 볼 수 있습니다. 첨부 파일과 편집자 메모는 출판 원고에 들어가지 않습니다.</p>
             <div class="f">
               <label for="sTitle">원고 제목</label>
               <input id="sTitle" maxlength="120" placeholder="나의 원고 제목">
@@ -150,7 +158,7 @@
     </div>
     <div class="savebar">
       <div class="wrap row between">
-        <span id="sState" class="state" role="status"></span>
+        <span><span class="tag" id="sStatus"></span> <span id="sState" class="state" role="status"></span></span>
         <div class="row">
           <details class="menu">
             <summary class="btn">내려받기</summary>
@@ -160,6 +168,7 @@
               <button class="btn quiet" data-act="printWork">인쇄 / PDF 저장</button>
             </div>
           </details>
+          <button class="btn" id="sReview" data-act="requestReview">검토 요청</button>
           <button class="btn main" id="sSave" data-act="saveWork">원고 저장</button>
         </div>
       </div>
@@ -185,7 +194,7 @@
     <div class="head">
       <div class="wrap">
         <h1>드림낙서 2 미리보기</h1>
-        <p id="previewDate">관리자가 마지막으로 저장한 원고를 가나다순으로 모았습니다.</p>
+        <p id="previewDate"></p>
       </div>
     </div>
     <div class="body"><div class="wrap" id="previewBox"></div></div>
@@ -196,7 +205,7 @@
     <div class="head">
       <div class="wrap">
         <h1>소통 게시판</h1>
-        <p>서로의 낙서와 원고에 응원을 남기고, 가편집 의견과 출판 아이디어를 나눠 보세요.</p>
+        <p id="boardIntro">서로의 낙서와 원고에 응원을 남기고, 가편집 의견과 출판 아이디어를 나눠 보세요.</p>
       </div>
     </div>
     <div class="body">
@@ -220,6 +229,7 @@
             <label for="bText">메시지 내용</label>
             <textarea id="bText" maxlength="4000" required placeholder="친구들에게 전하고 싶은 말이나 가편집 아이디어를 적어 주세요."></textarea>
           </div>
+          <p class="small hint">게시판은 인증한 작가와 관리자만 볼 수 있습니다.</p>
           <button class="btn main">소통 보드에 올리기</button>
         </form>
         <div>
@@ -239,7 +249,7 @@
       <div class="wrap row between">
         <h1>관리자 작업실</h1>
         <div class="row" id="adminTop" hidden>
-          <button class="btn main" data-act="publishPreview">미리보기 저장 / 갱신</button>
+          <a class="btn" href="#preview">전체 미리보기</a>
           <button class="btn" data-act="adminLogout">로그아웃</button>
         </div>
       </div>
@@ -256,11 +266,48 @@
         </form>
         <div id="adminDesk" hidden>
           <dl class="kpi" id="adminKpi"></dl>
-          <p class="note f">작가가 원고를 저장해도 미리보기에는 바로 반영되지 않습니다. ‘미리보기 저장 / 갱신’을 누른 시점의 원고가 공개됩니다.</p>
+          <p class="f"><button class="btn end" data-act="addAuthor">저자 추가</button> 작가 초대 코드 <b id="adminInvite"></b> <span class="small">처음 PIN을 정하는 작가에게만 따로 알려 주세요.</span></p>
           <table>
             <thead><tr><th>저자</th><th>원고</th><th>진행 상태</th><th>최근 수정</th><th>관리</th></tr></thead>
             <tbody id="adminRows"></tbody>
           </table>
+          <form class="publish site-form" id="siteForm" aria-labelledby="siteTitle" hidden>
+            <h2 id="siteTitle">사이트 관리</h2>
+            <p class="f">저장하면 웹페이지에 바로 반영됩니다. 칸을 비우면 흐리게 보이는 기본 글을 씁니다.</p>
+            <label class="check f"><input type="checkbox" id="siteClosed"> 원고 접수 마감 (작가는 원고와 약력을 저장할 수 없습니다)</label>
+            <div class="two">
+              <div class="f"><label for="siteHeading">첫 화면 제목</label><textarea id="siteHeading" maxlength="80" rows="2"></textarea></div>
+              <div class="f"><label for="siteIntro">첫 화면 소개</label><textarea id="siteIntro" maxlength="400" rows="4"></textarea></div>
+              <div class="f"><label for="siteCategories">게시판 말머리 (한 줄에 하나)</label><textarea id="siteCategories" maxlength="400" rows="4"></textarea></div>
+              <div class="f"><label for="siteBoardIntro">게시판 안내</label><textarea id="siteBoardIntro" maxlength="200" rows="4"></textarea></div>
+              <div class="f"><label for="siteBookTitle">책 제목</label><input id="siteBookTitle" maxlength="60"></div>
+              <div class="f"><label for="siteBookSubtitle">책 부제</label><input id="siteBookSubtitle" maxlength="80"></div>
+              <div class="f"><label for="sitePublisher">출판사</label><input id="sitePublisher" maxlength="40"></div>
+              <div class="f"><label for="siteAdminName">관리자 이름</label><input id="siteAdminName" maxlength="20"></div>
+              <div class="f"><label for="siteInvite">작가 초대 코드 (6자 이상)</label><input id="siteInvite" minlength="6" maxlength="40" autocomplete="off" required></div>
+            </div>
+            <button class="btn main" id="siteSave">사이트 정보 저장</button>
+          </form>
+          <section class="publish" aria-labelledby="bookTitle">
+            <h2 id="bookTitle">출판 원고 내려받기</h2>
+            <p class="f">지금 저장된 원고를 표제지, 차례, 원고, 작가 소개 순서로 묶습니다. 편집자 메모와 첨부 파일은 넣지 않습니다.</p>
+            <div class="row f">
+              <label class="check" for="bookSize">판형
+                <select id="bookSize">
+                  <option value="sinkuk">신국판 (152×225mm)</option>
+                  <option value="small">46판 (128×188mm)</option>
+                  <option value="a4">A4 (교정용)</option>
+                </select>
+              </label>
+              <label class="check"><input type="checkbox" id="bookCompleted"> 진행 상태가 ‘완료’인 원고만</label>
+              <label class="check"><input type="checkbox" id="bookBios" checked> 작가 소개 넣기</label>
+            </div>
+            <div class="row">
+              <button class="btn main" data-act="makeBook" data-kind="docx">Word 파일 받기 (DOCX)</button>
+              <button class="btn" data-act="makeBook" data-kind="print">PDF로 저장 / 인쇄</button>
+            </div>
+            <p class="small hint">출판사에 보내거나 한글에서 편집할 때는 Word 파일을, 완성 모양을 볼 때는 PDF를 받으세요. PDF는 인쇄 창의 대상에서 ‘PDF로 저장’을 고르면 됩니다.</p>
+          </section>
         </div>
       </div>
     </div>
@@ -288,9 +335,31 @@
       <label for="pin2">PIN 번호 다시 입력</label>
       <input id="pin2" type="password" inputmode="numeric" maxlength="12" autocomplete="off">
     </div>
+    <div class="f" id="inviteBox">
+      <label for="invite">초대 코드</label>
+      <input id="invite" maxlength="40" autocomplete="off" autocapitalize="none">
+      <p class="small hint">본인 확인용입니다. <span class="admin-name">권순부선생님</span>께 받은 코드를 한 번만 입력하면 됩니다.</p>
+    </div>
     <p id="pinError" class="error" role="alert"></p>
     <div class="row">
       <button class="btn main grow" id="pinSubmit">입장하기</button>
+      <button type="button" class="btn" data-act="closeDialog">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 관리자: 저자 추가·이름 바꾸기 창 -->
+<dialog id="authorDialog" aria-labelledby="authorTitle">
+  <form class="in" id="authorForm" method="dialog">
+    <h2 id="authorTitle"></h2>
+    <div class="f">
+      <label for="authorName">이름</label>
+      <input id="authorName" maxlength="20" autocomplete="off" required>
+      <p class="small hint" id="authorHint"></p>
+    </div>
+    <p id="authorError" class="error" role="alert"></p>
+    <div class="row">
+      <button class="btn main grow" id="authorSave">저장</button>
       <button type="button" class="btn" data-act="closeDialog">취소</button>
     </div>
   </form>
