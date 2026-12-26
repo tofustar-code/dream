@@ -10,7 +10,7 @@
   --sky: #86b4ef;
   --ok: #23705a;
   --pen: "Nanum Pen Script", "Gaegu", cursive;
-  --ui: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --ui: "IBM Plex Sans KR", "Malgun Gothic", sans-serif;
   --book: "Gowun Batang", "Batang", serif;
   --dusk: linear-gradient(180deg, #86b4ef 0, #b9bdf1 38%, #f5bfd8 72%, #ffd5ab 100%);
   --gut: max(5vw, 16px);
@@ -514,6 +514,13 @@ textarea::placeholder {
   font-size: 14px;
 }
 
+.file img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
 .file span {
   flex: 1;
 }
@@ -708,7 +715,7 @@ textarea::placeholder {
 }
 
 .chap .quote {
-  font: 700 18px/1.8 var(--book);
+  font: 400 25px/1.35 var(--pen);
   background: #fdeaf1;
 }
 
@@ -920,36 +927,6 @@ td select {
   max-width: 420px;
 }
 
-.publish {
-  margin-top: 40px;
-  padding: 22px;
-  border-radius: 16px;
-  background: var(--tint);
-}
-
-.publish .row {
-  gap: 14px 22px;
-}
-
-.publish select {
-  width: auto;
-}
-
-.check {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin: 0;
-  font-weight: 500;
-}
-
-.check input {
-  width: 20px;
-  min-height: 20px;
-  accent-color: var(--pink);
-}
-
 /* 대화 창과 알림 */
 dialog {
   border: 0;
@@ -1154,49 +1131,8 @@ dialog .between h2 {
   }
 }
 
-/* 인쇄. 판형별 크기와 여백은 js/book.js의 PAGE_SIZES와 같습니다. */
-@page sinkuk {
-  size: 152mm 225mm;
-  margin: 20mm 18mm 22mm;
-  @top-center {
-    content: "";
-  }
-  @bottom-center {
-    content: counter(page);
-    font: 9pt serif;
-  }
-}
-
-@page small {
-  size: 128mm 188mm;
-  margin: 18mm 15mm 20mm;
-  @top-center {
-    content: "";
-  }
-  @bottom-center {
-    content: counter(page);
-    font: 9pt serif;
-  }
-}
-
-@page a4 {
-  size: 210mm 297mm;
-  margin: 25mm;
-  @top-center {
-    content: "";
-  }
-  @bottom-center {
-    content: counter(page);
-    font: 9pt serif;
-  }
-}
-
+/* 인쇄 */
 @media print {
-  body {
-    display: block;
-    min-height: 0;
-    color: #000;
-  }
   body > *:not(#print) {
     display: none !important;
   }
@@ -1213,76 +1149,5 @@ dialog .between h2 {
   }
   .pre {
     white-space: pre-wrap;
-  }
-  #print.sinkuk {
-    page: sinkuk;
-  }
-  #print.small {
-    page: small;
-  }
-  #print.a4 {
-    page: a4;
-  }
-  #print.book {
-    font: 10.5pt/1.8 var(--book);
-    text-align: justify;
-  }
-  .book header {
-    padding-top: 45mm;
-    text-align: center;
-  }
-  .book header p {
-    margin-top: 8mm;
-  }
-  .book article {
-    break-before: page;
-    padding-top: 12mm;
-  }
-  #print.book h1 {
-    margin-bottom: 9mm;
-    font-size: 18pt;
-    line-height: 1.4;
-    text-align: left;
-  }
-  #print.book header h1 {
-    font-size: 30pt;
-    text-align: center;
-  }
-  #print.book h2 {
-    margin: 7mm 0 2mm;
-    font-size: 13pt;
-  }
-  .book h1,
-  .book h2,
-  .book h3 {
-    break-after: avoid;
-  }
-  .book h3 {
-    margin: 4mm 0 1mm;
-    font-size: 11pt;
-  }
-  .book ol,
-  .book ul {
-    padding-left: 6mm;
-  }
-  .book .quote,
-  .book .memory,
-  .book blockquote {
-    margin: 0 7mm 7mm;
-  }
-  .book .memory {
-    font-size: 9.5pt;
-  }
-  .book .text p,
-  .book .text > div {
-    text-indent: 1em;
-  }
-  .book .text img {
-    max-height: 140mm;
-    margin: 2mm auto;
-  }
-  .book .people img {
-    width: 30mm;
-    margin: 2mm 0;
   }
 }

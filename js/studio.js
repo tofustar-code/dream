@@ -40,9 +40,9 @@ document.querySelectorAll('.tools').forEach(toolbar => {
 document.querySelectorAll('.editor').forEach(editor => {
   editor.addEventListener('paste', event => {
     const html = event.clipboardData?.getData('text/html');
-    if (!html) return;
+    if (!html || !window.DOMPurify) return;
     event.preventDefault();
-    document.execCommand('insertHTML', false, cleanHtml(html, { images: false }));
+    document.execCommand('insertHTML', false, cleanPastedHtml(html));
   });
   editor.addEventListener('input', () => {
     // 내용을 모두 지우면 안내 문구가 다시 보이도록 비웁니다.
@@ -151,9 +151,6 @@ function leaveStudio() {
   writeWork({});
   drawFiles();
   clearBio($('bioBox'));
-  $('print').innerHTML = '';
-  clearPreview();
-  if (!admin) clearBoard();
 }
 
 $('studioForm').addEventListener('input', onWorkChanged);
@@ -310,7 +307,6 @@ Object.assign(ACTIONS, {
   },
 
   printWork() {
-    $('print').className = '';
     $('print').innerHTML = workAsHtml();
     window.print();
   },

@@ -46,24 +46,13 @@ function requireWriter() {
 
 /* ── 글 목록 ── */
 
-function clearBoard() {
-  posts = [];
-  openCommentId = null;
-  $('bPosts').innerHTML = '';
-}
-
 async function loadBoard() {
-  const viewer = admin || me.name;
-  const isStale = () => viewer !== (admin || me?.name);
   if (!$('bPosts').innerHTML) $('bPosts').innerHTML = '<p class="note">게시글을 불러오는 중입니다.</p>';
   try {
-    const loaded = await api('listPosts', viewerAuth());
-    if (isStale()) return;
-    posts = loaded;
+    posts = await api('listPosts');
     drawPosts();
   } catch (error) {
     console.error(error);
-    if (isStale()) return;
     $('bPosts').innerHTML = `
       <div class="note warn row between">
         <span>게시판을 불러오지 못했습니다.</span>
@@ -176,7 +165,7 @@ Object.assign(ACTIONS, {
   async likePost(button) {
     const id = Number(button.dataset.id);
     try {
-      const likes = await api('likePost', { ...viewerAuth(), postId: id });
+      const likes = await api('likePost', { postId: id });
       storage.set('dd2_liked', [...(storage.get('dd2_liked') || []), id]);
       const post = posts.find(item => item.id === id);
       if (post) post.likes = likes;

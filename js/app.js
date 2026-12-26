@@ -12,17 +12,9 @@ function goTo(route) {
   else location.hash = route;
 }
 
-// 원고용 글꼴은 용량이 커서 원고를 읽거나 쓰는 화면에서만 받습니다.
-const BOOK_FONT = 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap';
-
-function loadBookFont() {
-  if ($('bookFont')) return;
-  document.head.append(Object.assign(document.createElement('link'), { id: 'bookFont', rel: 'stylesheet', href: BOOK_FONT }));
-}
-
 function showView() {
   const route = currentRoute();
-  const needsPin = !me && (['studio', 'bio'].includes(route) || (['preview', 'board'].includes(route) && !admin));
+  const needsPin = (route === 'studio' || route === 'bio') && !me;
   const view = needsPin ? 'authors' : route; // 인증 전에는 명단부터 보여 줍니다.
 
   for (const name of VIEWS) $(`v-${name}`).hidden = name !== view;
@@ -32,11 +24,7 @@ function showView() {
   });
   scrollTo(0, 0);
 
-  if (['studio', 'preview', 'admin'].includes(view)) loadBookFont();
-  if (view === 'authors') {
-    drawAuthors(needsPin ? route : 'studio');
-    loadRegistered().catch(console.error);
-  }
+  if (view === 'authors') drawAuthors(needsPin ? route : 'studio');
   if (view === 'bio') openMyBio();
   if (view === 'preview') loadPreview();
   if (view === 'board') {

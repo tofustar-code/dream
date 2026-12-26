@@ -3,12 +3,6 @@
 let me = null;     // PIN으로 입장한 작가 { name, pin }
 let admin = null;  // 관리자 로그인 토큰
 
-// 게시판과 미리보기를 읽을 때 쓰는 인증 정보
-const viewerAuth = () => (admin ? { token: admin } : { name: me.name, pin: me.pin });
-
-// 시트에 적힌 순서와 관계없이 저자 명단 순서로 정렬할 때 씁니다.
-const byAuthorOrder = (a, b) => AUTHORS.indexOf(a.name) - AUTHORS.indexOf(b.name);
-
 // data-act="이름" 버튼이 실행할 함수 모음. 각 파일이 자기 동작을 등록합니다.
 const ACTIONS = {};
 
@@ -22,27 +16,14 @@ const escapeHtml = value =>
 const formatDate = value =>
   value ? new Date(value).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }) : '';
 
-// 허용한 태그만 남기고 속성은 모두 지웁니다. 이미지는 본문에 직접 담긴 것만 남깁니다.
-const ALLOWED_TAGS = new Set(['P', 'BR', 'DIV', 'B', 'STRONG', 'I', 'EM', 'U', 'UL', 'OL', 'LI', 'H2', 'H3', 'BLOCKQUOTE']);
-const REMOVED_TAGS = 'script, style, template, noscript, iframe, object, embed, svg, math, title, textarea, select, button';
+const cleanHtml = html =>
+  DOMPurify.sanitize(html || '', { FORBID_TAGS: ['style', 'form', 'input', 'button', 'textarea', 'select'] });
 
-function cleanHtml(html, { images = true } = {}) {
-  const { body } = new DOMParser().parseFromString(html || '', 'text/html');
-  body.querySelectorAll(REMOVED_TAGS).forEach(el => el.remove());
-  for (const el of body.querySelectorAll('*')) {
-    const src = el.tagName === 'IMG' && images ? el.getAttribute('src') : '';
-    const isImage = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(src);
-    if (!isImage && !ALLOWED_TAGS.has(el.tagName)) {
-      el.replaceWith(...el.childNodes);
-      continue;
-    }
-    for (const { name } of [...el.attributes]) el.removeAttribute(name);
-    if (isImage) el.setAttribute('src', src);
-  }
-  const comments = document.createNodeIterator(body, NodeFilter.SHOW_COMMENT);
-  while (comments.nextNode()) comments.referenceNode.remove();
-  return body.innerHTML;
-}
+const cleanPastedHtml = html =>
+  DOMPurify.sanitize(html || '', {
+    ALLOWED_TAGS: ['p', 'br', 'b', 'strong', 'i', 'em', 'u', 'ul', 'ol', 'li', 'h2', 'h3', 'blockquote', 'div'],
+    ALLOWED_ATTR: [],
+  });
 
 function htmlToText(html) {
   const withBreaks = String(html || '')

@@ -25,6 +25,7 @@ async function sendRequest(body) {
 
 async function api(action, params = {}) {
   if (!API_URL) throw userError('서버 주소가 아직 없습니다. js/config.js의 API_URL을 입력해 주세요.');
+  if (!window.DOMPurify) throw userError('화면 도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');
   changeActiveRequests(1);
   try {
     const result = await sendRequest(JSON.stringify({ action, ...params }));

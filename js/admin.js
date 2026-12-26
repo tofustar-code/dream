@@ -1,6 +1,6 @@
 /* 관리자 작업실. 모든 요청은 서버가 로그인 토큰을 다시 확인합니다. */
 
-let rows = [];             // 저자별 원고 요약
+let rows = [];             // 저자별 원고
 let editingRow = null;     // 원고 창에서 편집 중인 원고
 let editingSnapshot = '';  // 원고 창을 열었을 때의 내용
 
@@ -22,12 +22,7 @@ function leaveAdmin() {
   sessionStorage.removeItem(ADMIN_KEY);
   $('adminRows').innerHTML = '';
   $('adminKpi').innerHTML = '';
-  $('adminInvite').textContent = '';
-  $('print').innerHTML = '';
-  clearPreview();
-  if (!me) clearBoard();
   drawAdminGate();
-  if (['preview', 'board'].includes(currentRoute())) showView(); // 로그인이 만료되면 바로 가립니다.
 }
 
 function drawAdminGate() {
@@ -61,9 +56,7 @@ $('adminLogin').addEventListener('submit', async event => {
 
 async function loadAdmin() {
   try {
-    const { inviteCode, works } = await api('adminList', { token: admin });
-    rows = works.sort(byAuthorOrder);
-    $('adminInvite').textContent = inviteCode;
+    rows = await api('adminList', { token: admin });
     drawAdmin();
   } catch (error) {
     showError(error, '원고 목록을 불러오지 못했습니다.');
@@ -77,10 +70,11 @@ const statusOptions = selected =>
 
 function adminRowHtml(row) {
   const name = escapeHtml(row.name);
+  const attachments = row.files.length;
   const details = [
-    `${row.letters.toLocaleString()}자`,
-    row.fileCount && `첨부 ${row.fileCount}개`,
-    row.hasNote && '메모 있음',
+    `${countLetters(row.body).toLocaleString()}자`,
+    attachments && `첨부 ${attachments}개`,
+    row.note && '메모 있음',
   ].filter(Boolean).join(' · ');
   const button = (action, label, style = '') =>
     `<button class="btn ${style}" data-act="${action}" data-name="${name}">${label}</button>`;
@@ -101,13 +95,14 @@ function adminRowHtml(row) {
 
 function drawAdmin() {
   const countStatus = status => rows.filter(row => row.status === status).length;
-  const started = rows.filter(row => row.letters || row.title).length;
+  const letters = rows.map(row => countLetters(row.body));
+  const started = rows.filter((row, index) => letters[index] || row.title).length;
   const summary = [
     ['저자', `${rows.length}명`],
     ['원고를 시작한 작가', `${started}명`],
     ['검토 요청', `${countStatus('review')}편`],
     ['완료', `${countStatus('completed')}편`],
-    ['본문 글자 수', `${rows.reduce((sum, row) => sum + row.letters, 0).toLocaleString()}자`],
+    ['본문 글자 수', `${letters.reduce((sum, count) => sum + count, 0).toLocaleString()}자`],
   ];
   $('adminKpi').innerHTML = summary.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('');
   $('adminRows').innerHTML = rows.map(adminRowHtml).join('');
@@ -155,22 +150,6 @@ document.querySelectorAll('dialog').forEach(dialog => {
 
 $('bioDialog').addEventListener('close', () => clearBio($('adminBioBox')));
 
-/* ── 출판 원고 ── */
-
-let bookScript = null;
-
-function loadBookScript() {
-  bookScript ??= new Promise((resolve, reject) => {
-    const script = Object.assign(document.createElement('script'), { src: 'js/book.js', onload: resolve });
-    script.onerror = () => {
-      bookScript = null;
-      reject(userError('인터넷 연결을 확인하고 다시 시도해 주세요.'));
-    };
-    document.head.append(script);
-  });
-  return bookScript;
-}
-
 /* ── 버튼 동작 ── */
 
 Object.assign(ACTIONS, {
@@ -189,13 +168,13 @@ Object.assign(ACTIONS, {
     goTo('home');
   },
 
-  async makeBook(button) {
-    toast('원고를 모으는 중입니다. 잠시 기다려 주세요.');
+  async publishPreview() {
+    if (!confirm('지금 저장되어 있는 원고로 미리보기를 갱신할까요? 누구나 볼 수 있게 공개됩니다.')) return;
     try {
-      await loadBookScript();
-      await makeBook(button.dataset.kind);
+      await api('adminPublish', { token: admin });
+      toast('미리보기를 갱신했습니다.');
     } catch (error) {
-      showError(error, '출판 원고를 만들지 못했습니다. 다시 시도해 주세요.');
+      showError(error, '미리보기를 갱신하지 못했습니다.');
     }
   },
 
@@ -249,10 +228,9 @@ Object.assign(ACTIONS, {
 
   async resetPin(button) {
     const { name } = button.dataset;
-    if (!confirm(`${name} 작가의 PIN을 초기화할까요? 다음 방문 때 초대 코드로 새 PIN을 정하게 됩니다.`)) return;
+    if (!confirm(`${name} 작가의 PIN을 초기화할까요? 다음 방문 때 새 PIN을 정하게 됩니다.`)) return;
     try {
       await api('adminResetPin', { token: admin, name });
-      registered = null;
       toast(`${name} 작가의 PIN을 초기화했습니다.`);
     } catch (error) {
       showError(error, 'PIN을 초기화하지 못했습니다.');
