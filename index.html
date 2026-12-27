@@ -16,7 +16,9 @@
   <meta property="og:image" content="https://tofustar-code.github.io/dream/images/dream-doodle-2.jpg">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2386b4ef'/%3E%3Cpath d='M5 16 27 6l-7 20-5-8zM15 18 27 6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="드림낙서 2">
   <link rel="manifest" href="manifest.webmanifest">
+  <script defer src="js/install.js"></script>
   <script defer src="js/inapp.js"></script>
 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,6 +78,7 @@
         <div class="row">
           <a class="btn main" href="#authors">내 원고 쓰러 가기</a>
           <a class="btn" href="#preview">내 글 미리보기</a>
+          <button type="button" class="btn" data-install hidden>앱 설치</button>
         </div>
       </div>
       <img class="cover" src="images/cover.webp" srcset="images/cover-small.webp 400w, images/cover.webp 740w" sizes="(max-width: 760px) min(58vw, 260px), 370px" width="740" height="1110" fetchpriority="high" alt="드림낙서 2 책 표지. 노을 지는 도시를 바라보는 일곱 사람의 뒷모습">
