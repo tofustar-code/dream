@@ -813,6 +813,12 @@ textarea::placeholder {
   background: #e7f0fd;
 }
 
+.tag.new {
+  background: var(--pink);
+  color: #fff;
+  font-weight: 600;
+}
+
 .post h3 {
   margin-top: 12px;
   font-size: 18px;

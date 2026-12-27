@@ -72,9 +72,15 @@ async function loadBoard() {
   }
 }
 
+// 올린 지 7일이 안 된 글과 댓글에 붙는 'new'
+const newTag = at => {
+  const age = Date.now() - Date.parse(at);
+  return age > -36e5 && age < 7 * 864e5 ? ' <span class="tag new">new</span>' : '';
+};
+
 const commentHtml = comment => `
   <div class="cm">
-    <b>${escapeHtml(comment.author)}</b> <span class="small">${formatDate(comment.createdAt)}</span>
+    <b>${escapeHtml(comment.author)}</b> <span class="small">${formatDate(comment.createdAt)}</span>${newTag(comment.createdAt)}
     <p>${escapeHtml(comment.content)}</p>
   </div>`;
 
@@ -98,7 +104,7 @@ function postHtml(post, liked, typing) {
       <div class="row">
         <span class="ava" aria-hidden="true">${escapeHtml(post.author[0])}</span>
         <b>${escapeHtml(post.author)}</b>
-        <span class="tag">${escapeHtml(post.category)}</span>
+        <span class="tag">${escapeHtml(post.category)}</span>${newTag(post.createdAt)}
         <span class="small end">${formatDate(post.createdAt)}</span>
       </div>
       ${titleIsAuto ? '' : `<h3>${escapeHtml(post.title)}</h3>`}
